@@ -34,7 +34,7 @@ export default function Backup() {
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 2000);
       }
-      toast('Backup created.', 'lime');
+      toast('Backup created.', 'accent');
     } catch (e) {
       toast(`Export failed: ${(e as Error).message}`, 'danger');
     } finally {
@@ -44,8 +44,8 @@ export default function Backup() {
 
   return (
     <div>
-      <PageHeader back eyebrow="Data" title="Backup & restore" sub="Everything is stored locally on this device. Export a backup regularly — especially before changing phones or clearing browser data." />
-      <div className="px-5 lg:px-0">
+      <PageHeader back title="Backup & restore" sub="Everything is stored locally on this device. Export a backup regularly — especially before changing phones or clearing browser data." />
+      <div className="px-5 md:px-0">
         {counts && (
           <Card className="mt-6 grid grid-cols-4 gap-2 text-center">
             {[
@@ -104,7 +104,7 @@ export default function Backup() {
               setBusy(true);
               try {
                 const r = await importBackup(pending);
-                toast(`Restored ${r.rows} records.`, 'lime');
+                toast(`Restored ${r.rows} records.`, 'accent');
                 setPending(null);
                 setTimeout(() => window.location.reload(), 600);
               } catch (e) {

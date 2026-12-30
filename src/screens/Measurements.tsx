@@ -65,7 +65,7 @@ export default function Measurements() {
     if (!any) return toast('Enter at least one measurement.', 'danger');
     if (editingId !== undefined) await db.measurements.update(editingId, m);
     else await db.measurements.add(m);
-    toast('Measurement saved.', 'lime');
+    toast('Measurement saved.', 'accent');
     setOpen(false);
   };
 
@@ -76,8 +76,8 @@ export default function Measurements() {
 
   return (
     <div>
-      <PageHeader back eyebrow="Progress" title="Body measurements" right={<Button size="sm" icon={<Plus size={16} />} onClick={startNew}>Log</Button>} />
-      <div className="px-5 lg:px-0">
+      <PageHeader back title="Body measurements" right={<Button size="sm" icon={<Plus size={16} />} onClick={startNew}>Log</Button>} />
+      <div className="px-5 md:px-0">
         <p className="mt-3 text-[14px] leading-relaxed text-mute">Measure in the morning, same conditions each time, every 2–4 weeks. Only values you enter are shown — nothing is estimated.</p>
         {rows.length === 0 ? (
           <div className="mt-6">
@@ -85,7 +85,7 @@ export default function Measurements() {
           </div>
         ) : (
           <>
-            <div className="no-scrollbar -mx-5 mt-6 flex gap-2 overflow-x-auto px-5 lg:mx-0 lg:px-0">
+            <div className="no-scrollbar -mx-5 mt-6 flex gap-2 overflow-x-auto px-5 md:mx-0 md:px-0">
               {KEYS.map(({ k, label }) => (
                 <Chip key={k} active={metric === k} onClick={() => setMetric(k)}>
                   {label}
@@ -99,7 +99,7 @@ export default function Measurements() {
                   <div className="font-display num mt-1 text-[30px]">{fmt(metric, last)}</div>
                 </div>
                 {delta !== null && data.length > 1 && (
-                  <div className={cx('num text-[14px] font-semibold', delta === 0 ? 'text-mute' : 'text-lime')}>
+                  <div className={cx('num text-[14px] font-semibold', delta === 0 ? 'text-mute' : 'text-accent')}>
                     {delta > 0 ? '+' : ''}
                     {Math.round(delta * 10) / 10} {unit(metric)} since start
                   </div>
@@ -113,7 +113,7 @@ export default function Measurements() {
                       <XAxis dataKey="date" tick={chartTheme.axis} axisLine={false} tickLine={false} />
                       <YAxis domain={['auto', 'auto']} tick={chartTheme.axis} axisLine={false} tickLine={false} />
                       <Tooltip {...chartTheme.tooltip} formatter={(v) => [`${v} ${unit(metric)}`, KEYS.find((x) => x.k === metric)?.label]} />
-                      <Line type="monotone" dataKey="value" stroke="#c8ff2e" strokeWidth={2} dot={{ r: 3, fill: '#c8ff2e', strokeWidth: 0 }} />
+                      <Line type="monotone" dataKey="value" stroke="#ff3b3f" strokeWidth={2} dot={{ r: 3, fill: '#ff3b3f', strokeWidth: 0 }} />
                     </LineChart>
                   </ResponsiveContainer>
                 ) : (
@@ -122,7 +122,7 @@ export default function Measurements() {
               </div>
             </Card>
             <Section title="History">
-              <div className="card divide-y divide-line overflow-hidden">
+              <div className="card rows overflow-hidden">
                 {[...rows].reverse().map((m) => (
                   <div key={m.id} className="flex items-start gap-3 px-4 py-3.5">
                     <button className="min-w-0 flex-1 text-left" onClick={() => startEdit(m)}>

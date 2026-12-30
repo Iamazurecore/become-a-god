@@ -7,7 +7,7 @@ import { RANKS } from '@/rank/rankDefinitions';
 import { rankUpTimeline } from '@/rank/rankAnimationController';
 import { markShown } from '@/rank/rankProgressionService';
 import { notifyEvent } from '@/rank/notificationService';
-import { usePrefs, useXp } from '@/hooks/useData';
+import { usePrefs } from '@/hooks/useData';
 import { motionOK } from '@/lib/motion';
 import { sounds, buzz } from '@/lib/feedback';
 import { RankEmblem } from './RankEmblem';
@@ -26,7 +26,6 @@ export function RankUpOverlay() {
   const { hold } = useRankHold();
   const loc = useLocation();
   const prefs = usePrefs();
-  const xpNow = useXp();
   const blocked = hold || loc.pathname.startsWith('/play') || loc.pathname === '/intro' || loc.pathname.startsWith('/onboarding');
   const current = !blocked && pending && pending.length ? pending[0] : null;
 
@@ -45,10 +44,10 @@ export function RankUpOverlay() {
   }, [pending]);
 
   if (!current) return null;
-  return createPortal(<RankUpScene key={current.id} from={current.fromRank} to={current.toRank} xp={Math.max(current.xpAt, xpNow.total)} remaining={(pending?.length ?? 1) - 1} onContinue={advance} onSkipAll={skipAll} sound={prefs.sound} thresholds={prefs.rankXp} />, document.body);
+  return createPortal(<RankUpScene key={current.id} from={current.fromRank} to={current.toRank} remaining={(pending?.length ?? 1) - 1} onContinue={advance} onSkipAll={skipAll} sound={prefs.sound} />, document.body);
 }
 
-function RankUpScene({ from, to, xp, remaining, onContinue, onSkipAll, sound, thresholds }: { from: number; to: number; xp: number; remaining: number; onContinue: () => void; onSkipAll: () => void; sound: boolean; thresholds: number[] }) {
+function RankUpScene({ from, to, remaining, onContinue, onSkipAll, sound }: { from: number; to: number; remaining: number; onContinue: () => void; onSkipAll: () => void; sound: boolean }) {
   const root = useRef<HTMLDivElement>(null);
   const backdrop = useRef<HTMLDivElement>(null);
   const emblem = useRef<HTMLDivElement>(null);
@@ -61,7 +60,6 @@ function RankUpScene({ from, to, xp, remaining, onContinue, onSkipAll, sound, th
   const actions = useRef<HTMLDivElement>(null);
   const btn = useRef<HTMLButtonElement>(null);
   const def = RANKS[to];
-  const next = RANKS[to + 1];
   const sparks = useMemo(() => Array.from({ length: 28 }), []);
   const streaks = useMemo(() => Array.from({ length: 5 }), []);
 
@@ -111,7 +109,7 @@ function RankUpScene({ from, to, xp, remaining, onContinue, onSkipAll, sound, th
             style={{
               top: `${18 + i * 15}%`,
               transform: 'rotate(-12deg)',
-              background: `linear-gradient(90deg, transparent, ${i % 2 ? '#ffffff' : gold ? '#e6c36a' : '#c8ff2e'}, transparent)`,
+              background: `linear-gradient(90deg, transparent, ${i % 2 ? '#ffffff' : gold ? '#e6c36a' : '#ff3b3f'}, transparent)`,
               filter: 'blur(0.5px)',
             }}
           />
@@ -119,41 +117,28 @@ function RankUpScene({ from, to, xp, remaining, onContinue, onSkipAll, sound, th
       </div>
       <div className="relative flex w-full max-w-md flex-col items-center px-6 text-center">
         <div className="relative flex h-[260px] w-[260px] items-center justify-center">
-          <div ref={halo} className="absolute inset-0 rounded-full opacity-0" style={{ background: `radial-gradient(circle, ${gold ? 'rgba(230,195,106,.35)' : 'rgba(200,255,46,.32)'} 0%, transparent 62%)` }} />
+          <div ref={halo} className="absolute inset-0 rounded-full opacity-0" style={{ background: `radial-gradient(circle, ${gold ? 'rgba(230,195,106,.35)' : 'rgba(225,20,32,.32)'} 0%, transparent 62%)` }} />
           {sparks.map((_, i) => (
-            <span key={i} data-spark className="absolute left-1/2 top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full opacity-0" style={{ background: i % 3 === 0 ? '#fff' : gold ? '#e6c36a' : '#c8ff2e', boxShadow: '0 0 8px currentColor' }} />
+            <span key={i} data-spark className="absolute left-1/2 top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full opacity-0" style={{ background: i % 3 === 0 ? '#fff' : gold ? '#e6c36a' : '#ff3b3f', boxShadow: '0 0 8px currentColor' }} />
           ))}
           <div ref={emblem} className="relative opacity-0" style={{ transformStyle: 'preserve-3d' }}>
-            <RankEmblem rank={to} size={170} glow />
+            <RankEmblem rank={to} size={250} glow />
           </div>
         </div>
-        <div ref={eyebrow} className="eyebrow mt-2 text-lime opacity-0">
-          New rank achieved
+        <div ref={eyebrow} className="mt-2 text-[17px] text-accent opacity-0">
+          New rank
         </div>
-        <h2 ref={title} className={`font-display mt-3 text-[46px] uppercase opacity-0 ${gold ? 'title-gold' : ''}`}>
-          Rank up!
+        <h2 ref={title} className={`font-display mt-3 text-[46px] opacity-0 ${gold ? 'title-gold' : ''}`}>
+          {def.name}
         </h2>
-        <div ref={trans} className="mt-3 flex items-center gap-3 text-[13px] font-semibold uppercase tracking-[0.14em] opacity-0">
-          <span className="text-mute">{RANKS[from].name}</span>
-          <span className="text-lime" aria-hidden>
-            →
-          </span>
-          <span className="sr-only">to</span>
-          <span className="text-bone">{def.name}</span>
+        <div ref={trans} className="mt-2 text-[17px] text-mute opacity-0">
+          Up from {RANKS[from].name}
         </div>
-        <div ref={summary} className="mt-5 w-full rounded-2xl border border-line bg-ash/70 px-5 py-4 opacity-0">
-          <div className="flex items-center justify-between text-[13px]">
-            <span className="text-mute">Lifetime XP</span>
-            <span className="num font-semibold">{xp.toLocaleString('en-GB')}</span>
-          </div>
-          <div className="mt-2 flex items-center justify-between text-[13px]">
-            <span className="text-mute">{next ? `Next: ${next.name}` : 'Highest rank'}</span>
-            <span className="num font-semibold">{next ? `${thresholds[to + 1]?.toLocaleString('en-GB')} XP` : '—'}</span>
-          </div>
-          {def.reward && <div className="mt-3 border-t border-line pt-3 text-left text-[13px] text-lime">Unlocked · {def.reward.label}</div>}
+        <div ref={summary} className="mt-5 text-[17px] opacity-0">
+          {def.reward && <span>Unlocked: {def.reward.label}</span>}
         </div>
-        <p ref={message} className="font-display mt-6 text-[16px] uppercase leading-snug tracking-[0.04em] text-bone/90 opacity-0">
-          “{def.message}”
+        <p ref={message} className="mt-3 text-[17px] leading-snug text-mute opacity-0">
+          {def.message}
         </p>
         <div ref={actions} className="mt-8 flex w-full flex-col gap-2 opacity-0">
           <Button ref={btn} size="lg" block onClick={onContinue}>
@@ -166,7 +151,7 @@ function RankUpScene({ from, to, xp, remaining, onContinue, onSkipAll, sound, th
           )}
         </div>
       </div>
-      <button onClick={onSkipAll} className="absolute right-5 top-[max(env(safe-area-inset-top),16px)] rounded-full px-3 py-2 text-[12px] uppercase tracking-[0.14em] text-mute hover:text-bone">
+      <button onClick={onSkipAll} className="absolute right-5 top-[max(env(safe-area-inset-top),16px)] rounded-full px-3 py-2 text-[16px] text-mute hover:text-bone">
         Skip
       </button>
     </div>

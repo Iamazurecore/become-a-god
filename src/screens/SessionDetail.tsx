@@ -21,10 +21,10 @@ export default function SessionDetail() {
 
   return (
     <div>
-      <PageHeader back eyebrow={formatDay(s.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} title={s.templateName} right={<IconButton label="Delete session" onClick={() => setDel(true)}><Trash2 size={18} /></IconButton>} />
-      <div className="px-5 lg:px-0">
+      <PageHeader back sub={formatDay(s.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} title={s.templateName} right={<IconButton label="Delete session" onClick={() => setDel(true)}><Trash2 size={18} /></IconButton>} />
+      <div className="px-5 md:px-0">
         <div className="mt-4 flex flex-wrap gap-2">
-          <Tag tone={s.status === 'completed' ? 'lime' : 'warn'}>{s.status}</Tag>
+          <Tag tone={s.status === 'completed' ? 'accent' : 'warn'}>{s.status}</Tag>
           {s.groups.map((g) => (
             <Tag key={g}>{GROUP_LABEL[g]}</Tag>
           ))}
@@ -43,7 +43,7 @@ export default function SessionDetail() {
             <div className="text-[11px] text-mute">Reps</div>
           </div>
           <div>
-            <div className="font-display num text-[20px] text-lime">+{xp.reduce((a, x) => a + x.amount, 0)}</div>
+            <div className="font-display num text-[20px] text-accent">+{xp.reduce((a, x) => a + x.amount, 0)}</div>
             <div className="text-[11px] text-mute">XP</div>
           </div>
         </Card>
@@ -67,7 +67,7 @@ export default function SessionDetail() {
                   {l.sets.length > 0 && (
                     <table className="mt-3 w-full text-[13px]">
                       <thead>
-                        <tr className="text-left text-[11px] uppercase tracking-[0.08em] text-dim">
+                        <tr className="text-left text-[11px] text-dim">
                           <th className="pb-1 font-semibold">Set</th>
                           <th className="pb-1 font-semibold">{e.measure === 'time' ? 'Time' : 'Reps'}</th>
                           <th className="pb-1 font-semibold">Target</th>
@@ -82,7 +82,7 @@ export default function SessionDetail() {
                             <td className="num py-1.5 font-semibold">{st.value}{e.measure === 'time' ? 's' : ''}</td>
                             <td className="num py-1.5 text-mute">{formatTarget(e, st.target).replace(' / side', '')}</td>
                             <td className="num py-1.5 text-mute">{st.rpe}/5</td>
-                            <td className="py-1.5">{st.goodForm ? <Check size={14} className="text-lime" /> : <X size={14} className="text-danger" />}</td>
+                            <td className="py-1.5">{st.goodForm ? <Check size={14} className="text-accent" /> : <X size={14} className="text-danger" />}</td>
                           </tr>
                         ))}
                       </tbody>

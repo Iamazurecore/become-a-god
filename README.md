@@ -61,7 +61,7 @@ src/
     achievementService   milestones
     rankAnimationController  GSAP timelines for intro and rank-up cinematics
     notificationService  local reminders with quiet hours and per-day de-duplication
-  components/            UI primitives, RankEmblem (procedural SVG), BodyMap, ExerciseFigure…
+  components/            UI primitives, RankEmblem (bevelled SVG from rank/emblem.ts), BodyMap, ExerciseFigure…
   screens/               every screen (see below)
 server/coach-proxy.ts    OPTIONAL Cloudflare Worker for AI coach answers (key stays server-side)
 ```
@@ -69,7 +69,7 @@ server/coach-proxy.ts    OPTIONAL Cloudflare Worker for AI coach answers (key st
 ### Key design decisions
 
 - **Local-first with no backend.** Everything works offline, including the library, player, timers, logging, history and records. Supabase or any other sync is deliberately left out until it's needed.
-- **Timers use absolute timestamps** (`endsAt`), not decrementing counters. Locking the phone or switching apps can't make the rest timer drift. Player state is saved to IndexedDB on every change, so **Continue workout** resumes exactly where you stopped. Screen Wake Lock is requested where the browser supports it.
+- **Timers use absolute timestamps** (`endsAt`), not decrementing counters. Locking the phone or switching apps can't make the rest timer drift. Player state is saved to IndexedDB on every change, so **Resume** resumes exactly where you stopped. Screen Wake Lock is requested where the browser supports it.
 - **XP can't be farmed.**
   - Every award has a unique ledger key, so the same event can never pay twice.
   - Set XP is capped per session, and sessions under 3 sets earn nothing.
@@ -79,11 +79,18 @@ server/coach-proxy.ts    OPTIONAL Cloudflare Worker for AI coach answers (key st
 - **Rank-ups are persisted events.** They're written in the same transaction as the XP that causes them, and the overlay is driven by that queue, never by a React render. An interrupted animation replays on the next launch. Several rank-ups in one session play in order, and you can skip them.
 - **Progression is earned.** A target only rises after two consecutive clean sessions: every set at the top of the range, good form, and effort ≤ 3/5. Harder variations are *suggested* and only applied when you accept them. Poor form, high effort or missed sets hold the target. Two poor sessions, or a drop of more than 15%, triggers a deload. A low readiness check removes one set per exercise and blocks progression that day.
 - **Honest data.** The muscle map shows *logged training volume*, not growth. Measurements are always manual. The coach never invents numbers. The app makes no fat-spot-reduction claims and no timelines.
-- **Exercise demos** are an articulated figure animated between authored keyframes, with inverse kinematics so planted hands and feet stay planted. The lime colour marks the primary muscles. Demos honour reduced-motion settings (they show static start and end frames) and pause when off-screen.
+- **Exercise demos** are an articulated figure animated between authored keyframes, with inverse kinematics so planted hands and feet stay planted. Red marks the primary muscles. Demos honour reduced-motion settings (they show static start and end frames) and pause when off-screen.
 
 ### Screens
 
 Splash · Cinematic first-launch intro · Onboarding / fitness assessment · Dashboard · Today's workout · Programme details (editable schedule) · Exercise library (search, categories, level, equipment, impact, tap-the-body muscle filter) · Exercise detail · Workout player + rest timer · Completion · My Progress · Body measurements · Progress photos (on-device, EXIF stripped, compare) · Personal records · Workout history · Session detail · AI fitness coach · Rank profile · Missions · Profile/settings · Notifications · Install guide · Backup & restore · References · Routine editor
+
+### Design rules (v2)
+
+- One job per screen. Home shows only what to do now, the week, and rank. Extra detail is one tap away in a list.
+- System font, true black, grouped lists, one red. `accent` is red for text and icons; `blood` is the deeper fill behind white text.
+- Leaving the player pauses and saves the workout; Home then shows a red **Resume** card.
+- Emblems, logo and app icons all come from `src/rank/emblem.ts`. Run `npm run icons` after changing the dumbbell.
 
 ### Known platform limits (honest list)
 

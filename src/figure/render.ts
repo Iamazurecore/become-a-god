@@ -18,11 +18,11 @@ const line = (a: Vec, b: Vec, color: string, w: number) =>
 /** Inner SVG markup for one pose (no <svg> wrapper). */
 export function renderPose(pose: Pose, opts: RenderOptions = {}, def?: PatternDef): string {
   const s = skeleton(pose);
-  const accent = opts.accent ?? '#C8FF2E';
+  const accent = opts.accent ?? '#ff3b3f';
   const body = opts.body ?? '#D9D9D9';
   const far = opts.far ?? '#5A5A5A';
   const hl = new Set(opts.highlight ?? []);
-  const c = (part: FigurePart, base: string) => (hl.has(part) ? (base === far ? '#7d9a2c' : accent) : base);
+  const c = (part: FigurePart, base: string) => (hl.has(part) ? (base === far ? '#8e1a1f' : accent) : base);
 
   const parts: string[] = [];
   // far side first

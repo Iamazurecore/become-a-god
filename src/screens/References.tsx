@@ -13,8 +13,8 @@ const GROUPS: { title: string; keys: SourceKey[] }[] = [
 export default function References() {
   return (
     <div>
-      <PageHeader back eyebrow="Methodology" title="References" />
-      <div className="px-5 lg:px-0">
+      <PageHeader back title="References" />
+      <div className="px-5 md:px-0">
         <Card className="mt-6 text-[14px] leading-relaxed text-mute">
           <p>
             <strong className="text-bone">How the programme works.</strong> Each muscle group is trained about twice a week where your schedule allows, with working-set volume building towards roughly 10 or more weekly sets for priority groups. Research summarised below supports a graded relationship between weekly sets and muscle growth, a benefit of training muscles at least twice weekly, and similar muscle growth from lighter loads (like bodyweight) when sets are taken close to failure — which is why logging honest effort matters.

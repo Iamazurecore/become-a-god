@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import gsap from 'gsap';
-import { Award, Check, TrendingUp, Trophy } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { db } from '@/db/db';
-import { EXERCISE_MAP, GROUP_LABEL } from '@/data/exercises';
+import { EXERCISE_MAP } from '@/data/exercises';
 import { COMPLETION_LINES, daySeed, pick } from '@/data/quotes';
 import { usePrefs } from '@/hooks/useData';
 import { formatDuration } from '@/lib/date';
@@ -17,7 +17,7 @@ import { applyVariation } from '@/services/sessionService';
 import { AnimatedNumber, XpBar } from '@/components/RankCard';
 import { RankEmblem } from '@/components/RankEmblem';
 import { useRankHold } from '@/components/RankUpOverlay';
-import { Button, Tag } from '@/components/ui';
+import { Button } from '@/components/ui';
 import { useToast } from '@/components/Toast';
 
 export function Completion() {
@@ -30,15 +30,12 @@ export function Completion() {
   const { setHold } = useRankHold();
   const root = useRef<HTMLDivElement>(null);
   const played = useRef(false);
+  const [step, setStep] = useState(0);
 
-  // hold the rank-up cinematic until this screen's own animation has played
+  // the rank-up scene waits until this summary is dismissed
   useEffect(() => {
     setHold(true);
-    const t = setTimeout(() => setHold(false), motionOK() ? 2600 : 300);
-    return () => {
-      clearTimeout(t);
-      setHold(false);
-    };
+    return () => setHold(false);
   }, [setHold]);
 
   useEffect(() => {
@@ -48,8 +45,7 @@ export function Completion() {
     if (!motionOK()) return;
     const q = (s: string) => root.current!.querySelectorAll(s);
     const tl = gsap.timeline();
-    tl.from(q('[data-check]'), { scale: 0, rotate: -90, duration: 0.7, ease: 'back.out(2.2)' })
-      .from(q('[data-ring]'), { scale: 0.6, opacity: 0, duration: 0.9, ease: 'expo.out' }, 0)
+    tl.from(q('[data-check]'), { scale: 0, duration: 0.7, ease: 'back.out(2.2)' })
       .from(q('[data-title]'), { y: 30, opacity: 0, duration: 0.7, ease: 'expo.out' }, 0.2)
       .from(q('[data-in]'), { y: 18, opacity: 0, duration: 0.6, ease: 'power3.out', stagger: 0.08 }, 0.45);
     return () => {
@@ -62,7 +58,7 @@ export function Completion() {
     return (
       <div className="flex h-dvh flex-col items-center justify-center gap-4 bg-ink px-6 text-center">
         <p className="text-mute">This workout has no completion summary.</p>
-        <Button onClick={() => nav('/', { replace: true })}>Back to dashboard</Button>
+        <Button onClick={() => nav('/', { replace: true })}>Back to Today</Button>
       </div>
     );
   }
@@ -70,165 +66,122 @@ export function Completion() {
   const after = rankProgress(summary.xpAfter, prefs.rankXp);
   const line = summary.status === 'completed' ? pick(COMPLETION_LINES, daySeed(id)) : 'Partial session logged. Every set still counts.';
 
+  // an exercise can appear twice in one workout; show its message once
+  const progress = summary.progress.filter((p, i, all) => all.findIndex((x) => x.exerciseId === p.exerciseId && x.message === p.message) === i);
+  const pages = ['summary', ...(summary.progress.length || summary.prs.length ? ['progress'] : []), 'xp'] as const;
+  const page = pages[Math.min(step, pages.length - 1)];
+  const last = step >= pages.length - 1;
+  const row = 'flex items-start justify-between gap-4 px-5 py-3 text-[17px]';
+
   return (
-    <div ref={root} className="min-h-dvh bg-ink px-5 pb-safe pt-safe">
-      <div className="mx-auto max-w-lg">
-        <div className="relative mt-10 flex flex-col items-center text-center">
-          <div data-ring className="absolute -top-16 h-72 w-72 rounded-full" style={{ background: 'radial-gradient(circle, rgba(200,255,46,.18), transparent 65%)' }} />
-          <div data-check className="relative flex h-20 w-20 items-center justify-center rounded-full bg-lime text-lime-ink">
-            <Check size={40} strokeWidth={3} />
-          </div>
-          <div data-title className="relative">
-            <div className="eyebrow mt-6 text-lime">{summary.status === 'completed' ? 'Workout completed' : 'Session saved'}</div>
-            <h1 className="font-display mt-3 text-[38px] uppercase">{session.templateName}</h1>
-            <p className="mt-3 text-[16px] text-bone/85">“{line}”</p>
-          </div>
-        </div>
-
-        <div data-in className="card mt-8 grid grid-cols-2 gap-5 p-5">
-          <div>
-            <div className="font-display num text-[30px]">{formatDuration(summary.durationMs)}</div>
-            <div className="text-[12px] text-mute">Total duration</div>
-          </div>
-          <div>
-            <div className="font-display num text-[30px]">{summary.exercises}</div>
-            <div className="text-[12px] text-mute">Exercises completed</div>
-          </div>
-          <div>
-            <div className="font-display num text-[30px]">{summary.sets}</div>
-            <div className="text-[12px] text-mute">Total sets</div>
-          </div>
-          <div>
-            <div className="font-display num text-[30px]">{summary.reps.toLocaleString('en-GB')}</div>
-            <div className="text-[12px] text-mute">Total reps{summary.seconds ? ` · ${Math.round(summary.seconds)}s held` : ''}</div>
-          </div>
-        </div>
-
-        {summary.groups.length > 0 && (
-          <div data-in className="mt-4">
-            <div className="eyebrow mb-2 px-1">Target muscles trained</div>
-            <div className="flex flex-wrap gap-2">
-              {summary.groups.map((g) => (
-                <Tag key={g} tone="lime">
-                  {GROUP_LABEL[g]}
-                </Tag>
-              ))}
+    <div ref={root} className="mx-auto flex min-h-dvh max-w-lg flex-col px-5 pb-safe pt-safe">
+      <div key={page} className="flex flex-1 flex-col justify-center py-10">
+        {page === 'summary' && (
+          <div className="text-center">
+            <div data-check className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-blood">
+              <Check size={48} strokeWidth={3} />
             </div>
+            <h1 data-title className="font-display mt-7 text-[34px]">{summary.status === 'completed' ? 'Workout complete' : 'Session saved'}</h1>
+            <p data-title className="mt-2 text-[17px] leading-snug text-mute">{line}</p>
+            <dl data-in className="mt-10 grid grid-cols-3">
+              {(
+                [
+                  [formatDuration(summary.durationMs), 'Time'],
+                  [summary.sets, 'Sets'],
+                  summary.reps || !summary.seconds ? [summary.reps.toLocaleString('en-GB'), 'Reps'] : [`${Math.round(summary.seconds)}s`, 'Held'],
+                ] as const
+              ).map(([v, l]) => (
+                <div key={l} className="flex flex-col-reverse">
+                  <dt className="mt-1 text-[15px] text-mute">{l}</dt>
+                  <dd className="font-display num text-[28px]">{v}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
         )}
 
-        {summary.prs.length > 0 && (
-          <div data-in className="card mt-4 border-gold/30 p-5">
-            <div className="flex items-center gap-2">
-              <Trophy size={18} className="text-gold" />
-              <div className="eyebrow text-gold">Personal records</div>
-            </div>
-            <ul className="mt-3 space-y-2">
-              {summary.prs.map((p) => {
-                const e = EXERCISE_MAP[p.exerciseId];
-                const unit = p.type === 'max-hold' ? 's' : ' reps';
-                return (
-                  <li key={p.exerciseId + p.type} className="flex items-center justify-between text-[14px]">
-                    <span>{e?.name}</span>
-                    <span className="num text-mute">
-                      {p.previous}
-                      {unit} → <span className="font-semibold text-gold">{p.value}{unit}</span>
-                    </span>
+        {page === 'progress' && (
+          <div>
+            <h1 className="font-display text-[34px]">{summary.prs.length ? 'New records' : 'Next time'}</h1>
+            {summary.prs.length > 0 && (
+              <ul className="card rows mt-6">
+                {summary.prs.map((p) => {
+                  const unit = p.type === 'max-hold' ? 's' : ' reps';
+                  return (
+                    <li key={p.exerciseId + p.type} className={row}>
+                      <span>
+                        {EXERCISE_MAP[p.exerciseId]?.name}
+                        <span className="block text-[14px] text-mute">New record, was {p.previous}{unit}</span>
+                      </span>
+                      <span className="num shrink-0 font-semibold text-gold">{p.value}{unit}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            {progress.length > 0 && (
+              <ul className="card rows mt-6">
+                {progress.map((p) => (
+                  <li key={p.exerciseId} className="px-5 py-4">
+                    <div className="text-[17px]">{EXERCISE_MAP[p.exerciseId]?.name}</div>
+                    <div className="mt-0.5 text-[15px] leading-snug text-mute">{p.message}</div>
+                    {p.type === 'variation' && p.toExerciseId && (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="mt-3 bg-ash-3"
+                        onClick={async () => {
+                          await applyVariation(p.exerciseId, p.toExerciseId!);
+                          toast(`${EXERCISE_MAP[p.toExerciseId!]?.name} added to your programme.`, 'accent');
+                        }}
+                      >
+                        Upgrade to {EXERCISE_MAP[p.toExerciseId]?.name}
+                      </Button>
+                    )}
                   </li>
-                );
-              })}
-            </ul>
+                ))}
+              </ul>
+            )}
           </div>
         )}
 
-        <div data-in className="card mt-4 p-5">
-          <div className="flex items-center gap-4">
-            <RankEmblem rank={after.rank} size={52} />
-            <div className="min-w-0 flex-1">
-              <div className="eyebrow">XP earned</div>
-              <div className="font-display text-[28px] text-lime">
-                +<AnimatedNumber value={summary.xpTotal} />
-              </div>
-            </div>
-            <div className="text-right text-[12px] text-mute">
-              {RANKS[after.rank].name}
-              <div className="num">{summary.xpAfter.toLocaleString('en-GB')} XP</div>
-            </div>
-          </div>
-          <XpBar pct={after.pct} className="mt-4" />
-          <ul className="mt-4 space-y-1.5 text-[13px]">
-            {summary.xp.map((x, i) => (
-              <li key={i} className="flex justify-between gap-3">
-                <span className="truncate text-mute">{x.label}</span>
-                <span className="num text-bone">+{x.amount}</span>
-              </li>
-            ))}
-            {summary.xp.length === 0 && <li className="text-dim">XP is awarded for meaningful, logged work (3+ sets).</li>}
-          </ul>
-          {summary.capped && <p className="mt-3 text-[12px] text-dim">Daily session-completion XP limit reached — set and record XP still count. Recovery matters.</p>}
-        </div>
-
-        {summary.progress.length > 0 && (
-          <div data-in className="card mt-4 p-5">
-            <div className="flex items-center gap-2">
-              <TrendingUp size={18} className="text-lime" />
-              <div className="eyebrow">Progression</div>
-            </div>
-            <ul className="mt-3 space-y-3">
-              {summary.progress.map((p) => (
-                <li key={p.exerciseId} className="text-[14px] leading-snug">
-                  <div className="font-semibold">{EXERCISE_MAP[p.exerciseId]?.name}</div>
-                  <div className="text-mute">{p.message}</div>
-                  {p.type === 'variation' && p.toExerciseId && (
-                    <Button
-                      size="sm"
-                      className="mt-2"
-                      onClick={async () => {
-                        await applyVariation(p.exerciseId, p.toExerciseId!);
-                        toast(`${EXERCISE_MAP[p.toExerciseId!]?.name} added to your programme.`, 'lime');
-                      }}
-                    >
-                      Upgrade to {EXERCISE_MAP[p.toExerciseId]?.name}
-                    </Button>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        {(summary.missions.length > 0 || summary.achievements.length > 0) && (
-          <div data-in className="card mt-4 p-5">
-            <div className="flex items-center gap-2">
-              <Award size={18} className="text-lime" />
-              <div className="eyebrow">Unlocked</div>
-            </div>
-            <ul className="mt-3 space-y-2 text-[14px]">
-              {summary.achievements.map((a) => {
-                const d = ACHIEVEMENTS.find((x) => x.id === a);
-                return (
-                  <li key={a}>
-                    <span className="font-semibold text-lime">{d?.name}</span> <span className="text-mute">· {d?.milestone}</span>
+        {page === 'xp' && (
+          <div className="text-center">
+            <RankEmblem rank={after.rank} size={180} glow className="mx-auto" />
+            <h1 className="font-display mt-6 text-[44px]">
+              +<AnimatedNumber value={summary.xpTotal} /> XP
+            </h1>
+            <XpBar pct={after.pct} className="mt-6" />
+            <p className="num mt-3 text-[15px] text-mute">{after.next === null ? 'Highest rank reached' : `${after.toNext.toLocaleString('en-GB')} XP to ${RANKS[after.rank + 1].name}`}</p>
+            {summary.xp.length === 0 && <p className="mt-4 text-[15px] text-mute">XP needs at least 3 logged sets.</p>}
+            {summary.capped && <p className="mt-4 text-[15px] text-mute">You reached today’s workout XP limit. Sets and records still count.</p>}
+            {(summary.missions.length > 0 || summary.achievements.length > 0) && (
+              <ul className="card rows mt-8 text-left">
+                {summary.achievements.map((a) => (
+                  <li key={a} className={row}>
+                    {ACHIEVEMENTS.find((x) => x.id === a)?.name}
+                    <span className="shrink-0 text-mute">Achievement</span>
                   </li>
-                );
-              })}
-              {summary.missions.map((m) => (
-                <li key={m} className="text-mute">
-                  Mission complete · <span className="text-bone">{m}</span>
-                </li>
-              ))}
-            </ul>
+                ))}
+                {summary.missions.map((m) => (
+                  <li key={m} className={row}>
+                    {m}
+                    <span className="shrink-0 text-mute">Mission</span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         )}
+      </div>
 
-        <div data-in className="mt-8 pb-8">
-          <Button size="lg" block onClick={() => nav('/', { replace: true })}>
-            Continue
-          </Button>
-          <Button variant="ghost" block className="mt-2" onClick={() => nav(`/progress/history/${id}`)}>
-            View session details
-          </Button>
-        </div>
+      <div className="pb-4">
+        <Button size="lg" block onClick={() => (last ? nav('/', { replace: true }) : setStep(step + 1))}>
+          {last ? 'Done' : 'Continue'}
+        </Button>
+        <Button variant="ghost" block className="mt-1 bg-transparent text-accent" onClick={() => nav(`/progress/history/${id}`)}>
+          View workout details
+        </Button>
       </div>
     </div>
   );

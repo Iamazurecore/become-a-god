@@ -1,315 +1,96 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import gsap from 'gsap';
-import { ArrowRight, BookOpen, Bot, CalendarDays, Check, Flame, History, Play, Ruler, Target, Trophy } from 'lucide-react';
+import { Check, ChevronRight } from 'lucide-react';
 import { db } from '@/db/db';
-import { EXERCISE_MAP, GROUP_LABEL } from '@/data/exercises';
 import { QUOTES_I, QUOTES_II, daySeed, pick } from '@/data/quotes';
-import type { MuscleGroup, WorkoutTemplate } from '@/domain/types';
-import { usePrefs, useProfile, useProgramme, useTemplates, useXp } from '@/hooks/useData';
-import { addDays, dayKey, startOfWeek, weekdayIndex, WEEKDAYS } from '@/lib/date';
-import { motionOK } from '@/lib/motion';
+import { useProgramme, useTemplates, useXp } from '@/hooks/useData';
+import { addDays, dayKey, startOfWeek, weekdayIndex, WEEKDAYS, WEEKDAYS_SHORT } from '@/lib/date';
 import { estimateMinutes } from '@/services/programmeGenerator';
-import { applyVariation, dismissSuggestion } from '@/services/sessionService';
-import { phaseName, plannedStreak, programmePhase, rollingConsistency, totals, volumeByGroup, weeklyConsistency } from '@/services/stats';
-import { BodyMap } from '@/components/BodyMap';
-import { RankCard } from '@/components/RankCard';
-import { Logo } from '@/components/Logo';
-import { Button, Card, ProgressBar, Ring, Section, Stat, Tag, cx } from '@/components/ui';
-import { useToast } from '@/components/Toast';
+import { totals } from '@/services/stats';
+import { RANKS } from '@/rank/rankDefinitions';
+import { RankEmblem } from '@/components/RankEmblem';
+import { XpBar } from '@/components/RankCard';
+import { Button, PageHeader, cx } from '@/components/ui';
 
-const LEVEL_FROM_TEMPLATE = (t: WorkoutTemplate) => {
-  const d = t.items.map((i) => EXERCISE_MAP[i.exerciseId]?.difficulty ?? 3);
-  const avg = d.reduce((a, b) => a + b, 0) / Math.max(1, d.length);
-  return avg < 3.5 ? 'Beginner' : avg < 6 ? 'Intermediate' : 'Advanced';
-};
-
-const WEEKLY_TARGET: Record<MuscleGroup, number> = { chest: 10, shoulders: 10, arms: 8, back: 10, abs: 8, core: 8, legs: 12, stamina: 6 };
-
+/** Home answers one question: what do I do now? Everything else lives a tap away. */
 export function Dashboard() {
   const nav = useNavigate();
-  const toast = useToast();
-  const prefs = usePrefs();
-  const profile = useProfile();
   const programme = useProgramme();
   const templates = useTemplates();
   const xp = useXp();
-  const sessions = useLiveQuery(() => db.sessions.toArray(), []) ?? [];
+  const sessions = useLiveQuery(() => db.sessions.toArray(), []);
   const today = dayKey();
-  const ws = startOfWeek(today);
-  const weekLogs = useLiveQuery(() => db.exerciseLogs.where('date').between(ws, addDays(ws, 6), true, true).toArray(), [ws]) ?? [];
-  const missions = useLiveQuery(() => db.missions.where('period').equals(today).toArray(), [today]) ?? [];
-  const suggestions = useLiveQuery(() => db.progression.filter((p) => p.suggestion?.type === 'variation').toArray(), []) ?? [];
-  const hero = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!hero.current || !motionOK()) return;
-    const tl = gsap.from(hero.current.querySelectorAll('[data-in]'), { opacity: 0, y: 16, duration: 0.8, ease: 'expo.out', stagger: 0.07 });
-    return () => {
-      tl.kill();
-    };
-  }, []);
-
-  const tmap = useMemo(() => new Map(templates.map((t) => [t.id, t])), [templates]);
   const dow = weekdayIndex(today);
-  const todayT = programme ? tmap.get(programme.schedule[dow] ?? '') : undefined;
-  const optionalToday = programme?.optional.includes(dow);
-  const inProgress = sessions.find((s) => s.status === 'in-progress');
-  const doneToday = sessions.filter((s) => s.date === today && s.status === 'completed');
-  const streak = plannedStreak(programme, sessions, today);
-  const week = weeklyConsistency(programme, sessions, today);
-  const rolling = rollingConsistency(programme, sessions, 28, today);
-  const tot = totals(sessions);
-  const phase = programmePhase(programme, today);
-  const vol = volumeByGroup(weekLogs);
+  const monday = startOfWeek(today);
+  const open = sessions?.find((s) => s.status === 'in-progress');
+  const openSets = useLiveQuery(async () => (open ? (await db.exerciseLogs.where('sessionId').equals(open.id).toArray()).reduce((n, l) => n + l.sets.length, 0) : 0), [open?.id]) ?? 0;
 
-  const message = useMemo(() => {
-    const pool = xp.rank >= 2 ? [...QUOTES_I, ...QUOTES_II] : QUOTES_I;
-    if (!tot.workouts) return 'Your limits are temporary. Your discipline is permanent.';
-    if (week.planned && week.completedRequired >= week.planned) return 'Weekly target complete. Recover well — you earned it.';
-    if (streak.count >= 3) return `${streak.count} planned sessions in a row. Discipline builds what motivation cannot sustain.`;
-    if (doneToday.length) return 'Today’s work is done. Recovery is where you grow.';
-    return pick(pool, daySeed(today));
-  }, [xp.rank, tot.workouts, week, streak.count, doneToday.length, today]);
+  const planned = programme ? templates.find((t) => t.id === programme.schedule[dow]) : undefined;
+  const doneDays = new Set(sessions?.filter((s) => s.status === 'completed').map((s) => s.date));
+  const doneToday = doneDays.has(today);
+  const workouts = totals(sessions ?? []).workouts;
+  const message = useMemo(() => (workouts ? pick(xp.rank >= 2 ? [...QUOTES_I, ...QUOTES_II] : QUOTES_I, daySeed(today)) : 'Your limits are temporary. Your discipline is permanent.'), [workouts, xp.rank, today]);
 
-  const greeting = (() => {
-    const h = new Date().getHours();
-    const part = h < 5 ? 'Late night' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
-    return profile?.name ? `${part}, ${profile.name}` : part;
-  })();
+  if (!sessions || programme === undefined) return null;
 
-  const startToday = () => {
-    if (inProgress) nav(`/play/${inProgress.id}`);
-    else if (todayT) nav(`/workouts/t/${todayT.id}?start=1`);
-    else nav('/workouts');
-  };
+  const hero = open
+    ? { label: 'Workout paused', title: open.templateName, detail: open.kind === 'mobility' ? 'Pick up where you left off.' : `${openSets} of ${open.plannedSets} sets logged`, action: 'Resume', go: () => nav(`/play/${open.id}`) }
+    : doneToday
+      ? { label: 'Done for today', title: 'Recover well', detail: 'You grow between sessions.', action: null, go: () => {} }
+      : planned
+        ? { label: programme?.optional.includes(dow) ? 'Optional today' : 'Today’s workout', title: planned.name, detail: `${estimateMinutes(planned)} min, ${planned.items.length || planned.warmup.length} exercises`, action: 'Start', go: () => nav(`/workouts/t/${planned.id}?start=1`) }
+        : { label: 'Rest day', title: 'Recover well', detail: 'Rest never breaks your streak.', action: null, go: () => {} };
 
+  const next = RANKS[xp.rank + 1];
   return (
-    <div className="px-5 lg:px-0">
-      {/* A. HERO */}
-      <div ref={hero} className="relative pt-safe">
-        <div className="flex items-center justify-between pt-3" data-in>
-          <div className="flex items-center gap-2.5">
-            <Logo size={22} />
-            <span className="text-[13px] text-mute">{greeting}</span>
-          </div>
-          <Link to="/coach" className="flex h-10 items-center gap-2 rounded-full bg-ash-2 px-4 text-[13px] font-medium hover:bg-ash-3">
-            <Bot size={16} className="text-lime" /> Coach
-          </Link>
-        </div>
-        <div className={cx('relative mt-8 overflow-hidden', xp.rank >= 8 && 'rounded-3xl')}>
-          {xp.rank >= 8 && <div className="pointer-events-none absolute -inset-10 opacity-60" style={{ background: 'radial-gradient(60% 60% at 20% 30%, rgba(200,255,46,.12), transparent 70%)' }} />}
-          <h1 className="font-display relative text-[clamp(44px,13vw,76px)] uppercase leading-[0.86]" data-in>
-            Become
-            <br />a <span className="text-lime">God</span>
-          </h1>
-          <div className="relative mt-4 text-[12px] font-semibold uppercase tracking-[0.3em] text-mute" data-in>
-            Overcome your limits.
-          </div>
-          <p className="relative mt-5 max-w-md text-[16px] leading-snug text-bone/90" data-in>
-            “{message}”
-          </p>
-        </div>
-        <div className="mt-6" data-in>
-          <Button size="lg" block onClick={startToday} icon={<Play size={18} fill="currentColor" />} className="glow-lime">
-            {inProgress ? 'Continue workout' : doneToday.length && !todayT ? 'Train anyway' : 'Start today’s workout'}
-          </Button>
-        </div>
-      </div>
-
-      {/* F. RANK */}
-      <div className="mt-6">
-        <RankCard rank={xp.rank} total={xp.total} floor={xp.floor} next={xp.next} pct={xp.pct} cardStyle={prefs.cardStyle} />
-      </div>
-
-      {/* progression suggestions */}
-      {suggestions.map((s) => {
-        const from = EXERCISE_MAP[s.exerciseId];
-        const to = s.suggestion?.toExerciseId ? EXERCISE_MAP[s.suggestion.toExerciseId] : undefined;
-        if (!from || !to) return null;
-        return (
-          <div key={s.exerciseId} className="mt-3 rounded-[22px] border border-lime/30 bg-lime/[0.05] p-5">
-            <div className="flex items-start gap-3">
-              <Target className="mt-0.5 shrink-0 text-lime" size={20} />
-              <div className="min-w-0 flex-1">
-                <div className="eyebrow text-lime">Progression unlocked</div>
-                <p className="mt-1 text-[15px] leading-snug">{s.suggestion?.message}</p>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  <Button
-                    size="sm"
-                    onClick={async () => {
-                      await applyVariation(from.id, to.id);
-                      toast(`${to.name} added to your programme.`, 'lime');
-                    }}
-                  >
-                    Upgrade to {to.name}
-                  </Button>
-                  <Button size="sm" variant="ghost" onClick={() => nav(`/library/${to.id}`)}>
-                    Preview
-                  </Button>
-                  <Button size="sm" variant="ghost" onClick={() => dismissSuggestion(from.id)}>
-                    Not yet
-                  </Button>
-                </div>
-              </div>
-            </div>
-          </div>
-        );
-      })}
-
-      {/* B. TODAY'S WORKOUT */}
-      <Section title={`Today · ${WEEKDAYS[dow]}`} action={<Link to="/workouts" className="text-[13px] text-mute hover:text-bone">Weekly plan</Link>}>
-        {inProgress ? (
-          <Card className="border-lime/30">
-            <Tag tone="lime">In progress</Tag>
-            <div className="font-display mt-3 text-[24px] uppercase">{inProgress.templateName}</div>
-            <p className="mt-2 text-[14px] text-mute">You have an unfinished session. Pick up where you left off.</p>
-            <Button className="mt-5" block onClick={() => nav(`/play/${inProgress.id}`)} icon={<Play size={16} fill="currentColor" />}>
-              Continue previous workout
+    <div className="relative">
+      {xp.rank >= 8 && <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-80" style={{ background: 'radial-gradient(70% 70% at 50% 0%, rgba(207,15,28,.3), transparent)' }} />}
+      <div className="relative">
+        <PageHeader title={WEEKDAYS[dow]} sub={message} />
+        <div className="px-5 md:px-0">
+          <section className={cx('mt-7 rounded-[28px] p-6', open ? 'bg-blood' : 'bg-coal')}>
+            <div className={cx('text-[15px]', open ? 'text-white' : 'text-mute')}>{hero.label}</div>
+            <h2 className="font-display mt-1 text-[28px]">{hero.title}</h2>
+            <p className={cx('num mt-1 text-[17px]', open ? 'text-white' : 'text-mute')}>{hero.detail}</p>
+            <Button size="lg" block variant={open ? 'secondary' : hero.action ? 'primary' : 'ghost'} className="mt-7" onClick={hero.action ? hero.go : () => nav('/workouts/all')}>
+              {hero.action ?? 'Train anyway'}
             </Button>
-          </Card>
-        ) : todayT ? (
-          <Link to={`/workouts/t/${todayT.id}`} className="card block overflow-hidden p-0 transition active:scale-[0.995]">
-            <div className="relative p-5">
-              <div className="flex items-center gap-2">
-                {doneToday.length ? <Tag tone="lime"><Check size={12} /> Completed</Tag> : <Tag>{optionalToday ? 'Optional' : 'Scheduled'}</Tag>}
-                <Tag>{LEVEL_FROM_TEMPLATE(todayT)}</Tag>
-              </div>
-              <div className="font-display mt-4 text-[28px] uppercase leading-[0.95]">{todayT.name}</div>
-              <div className="mt-2 text-[13px] text-mute">{todayT.focus}</div>
-              <div className="mt-5 grid grid-cols-3 gap-3 border-t border-line pt-4">
-                <Stat label="Minutes" value={`~${estimateMinutes(todayT)}`} />
-                <Stat label="Exercises" value={todayT.items.length || todayT.warmup.length} />
-                <Stat label="Muscle groups" value={todayT.groups.length} />
-              </div>
-              <ul className="mt-5 space-y-2.5">
-                {(todayT.items.length ? todayT.items.map((i) => i.exerciseId) : todayT.warmup.map((w) => w.exerciseId)).slice(0, 6).map((id, i) => (
-                  <li key={i} className="flex items-center gap-3 text-[14px]">
-                    <span className="num w-5 text-[12px] text-dim">{String(i + 1).padStart(2, '0')}</span>
-                    <span className="truncate">{EXERCISE_MAP[id]?.name}</span>
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-4 flex flex-wrap gap-1.5">
-                {todayT.groups.map((g) => (
-                  <span key={g} className="rounded-full bg-ash-2 px-2.5 py-1 text-[11px] text-mute">
-                    {GROUP_LABEL[g]}
-                  </span>
-                ))}
-              </div>
-            </div>
-            <div className="flex items-center justify-between bg-lime px-5 py-4 text-lime-ink">
-              <span className="text-[13px] font-bold uppercase tracking-[0.12em]">{doneToday.length ? 'View or repeat' : 'Start workout'}</span>
-              <ArrowRight size={18} />
-            </div>
-          </Link>
-        ) : (
-          <Card>
-            <Tag>Rest day</Tag>
-            <div className="font-display mt-3 text-[24px] uppercase">Recover. Grow.</div>
-            <p className="mt-2 text-[14px] leading-relaxed text-mute">Muscle is built between sessions. Rest days never break your streak. A walk or light mobility is a great option.</p>
-            <Button className="mt-5" variant="ghost" block onClick={() => nav('/workouts')}>
-              Choose an optional session
-            </Button>
-          </Card>
-        )}
-      </Section>
-
-      {/* missions */}
-      {missions.length > 0 && (
-        <Section title="Daily missions" action={<Link to="/missions" className="text-[13px] text-mute hover:text-bone">All missions</Link>}>
-          <div className="card divide-y divide-line overflow-hidden">
-            {missions.map((m) => (
-              <div key={m.id} className="flex items-center gap-4 px-4 py-3.5">
-                <Ring value={m.progress / m.goal} size={36} stroke={4}>
-                  {m.done ? <Check size={14} className="text-lime" /> : null}
-                </Ring>
-                <div className="min-w-0 flex-1">
-                  <div className={cx('text-[14px] font-medium', m.done && 'text-mute line-through decoration-lime/60')}>{m.title}</div>
-                  <div className="truncate text-[12px] text-dim">{m.detail}</div>
-                </div>
-                <span className={cx('num text-[12px] font-semibold', m.done ? 'text-lime' : 'text-mute')}>+{m.xp} XP</span>
-              </div>
-            ))}
-          </div>
-        </Section>
-      )}
-
-      {/* C. DAILY FITNESS OVERVIEW */}
-      <Section title="Overview">
-        <div className="card grid grid-cols-2 gap-x-4 gap-y-6 p-5 sm:grid-cols-3">
-          <Stat label="Workouts this week" value={`${week.allCompleted}/${week.planned || '—'}`} accent />
-          <Stat
-            label="Planned-session streak"
-            value={
-              <span className="inline-flex items-center gap-1.5">
-                {streak.count}
-                {streak.count > 0 && <Flame size={20} className="text-lime" />}
-              </span>
-            }
-          />
-          <Stat label="Total minutes" value={tot.minutes.toLocaleString('en-GB')} />
-          <Stat label="Total reps" value={tot.reps.toLocaleString('en-GB')} />
-          <Stat label="Weekly consistency" value={`${Math.round(week.pct * 100)}%`} sub={rolling.planned ? `${Math.round(rolling.pct * 100)}% over 4 weeks` : undefined} />
-          <Stat label="Programme phase" value={`P${phase.phase}`} sub={`${phaseName(phase.phase)} · week ${phase.week}/${phase.weeks}`} />
-        </div>
-      </Section>
-
-      {/* D. BODY TRANSFORMATION OVERVIEW */}
-      <Section title="Training focus this week" action={<Link to="/progress" className="text-[13px] text-mute hover:text-bone">Details</Link>}>
-        <div className="card p-5">
-          <div className="grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] items-center gap-4">
-            <div className="h-[220px]">
-              <BodyMap values={Object.fromEntries(Object.entries(vol).map(([g, v]) => [g, v / WEEKLY_TARGET[g as MuscleGroup]]))} />
-            </div>
-            <div className="space-y-3">
-              {(['chest', 'shoulders', 'arms', 'back', 'abs', 'core', 'legs'] as MuscleGroup[]).map((g) => (
-                <div key={g}>
-                  <div className="flex items-baseline justify-between text-[12px]">
-                    <span className={cx(profile?.goals.includes(g as never) ? 'text-bone' : 'text-mute')}>{GROUP_LABEL[g]}</span>
-                    <span className="num text-dim">{vol[g]} sets</span>
-                  </div>
-                  <ProgressBar value={vol[g] / WEEKLY_TARGET[g]} className="mt-1 h-1" label={`${GROUP_LABEL[g]} weekly sets`} />
-                </div>
-              ))}
-            </div>
-          </div>
-          <p className="mt-4 text-[12px] leading-relaxed text-dim">Logged training volume (working sets) this week against a typical weekly target — not a measurement of muscle growth. Muscle change shows in your measurements and photos over months.</p>
-        </div>
-      </Section>
-
-      {/* E. QUICK ACTIONS */}
-      <Section title="Quick actions">
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {[
-            { label: 'Start workout', icon: Play, onClick: startToday },
-            { label: 'Browse exercises', icon: BookOpen, to: '/library' },
-            ...(inProgress ? [{ label: 'Continue previous', icon: History, to: `/play/${inProgress.id}` }] : [{ label: 'Workout history', icon: History, to: '/progress/history' }]),
-            { label: 'Weekly plan', icon: CalendarDays, to: '/workouts' },
-            { label: 'Log measurements', icon: Ruler, to: '/progress/measurements' },
-            { label: 'Personal records', icon: Trophy, to: '/progress/records' },
-          ].map((a) => {
-            const content = (
-              <>
-                <a.icon size={20} className="text-lime" />
-                <span className="text-[14px] font-medium">{a.label}</span>
-              </>
-            );
-            const cls = 'card-ash flex h-[92px] flex-col justify-between p-4 text-left transition hover:border-line-2 active:scale-[0.98]';
-            return 'to' in a && a.to ? (
-              <Link key={a.label} to={a.to} className={cls}>
-                {content}
+            {!open && hero.action && planned && (
+              <Link to={`/workouts/t/${planned.id}`} className="-mb-2 mt-2 flex h-11 items-center justify-center text-[17px] text-accent">
+                See exercises
               </Link>
-            ) : (
-              <button key={a.label} onClick={'onClick' in a ? a.onClick : undefined} className={cls}>
-                {content}
-              </button>
-            );
-          })}
+            )}
+          </section>
+
+          <ol className="mt-8 grid grid-cols-7" aria-label="This week">
+            {WEEKDAYS_SHORT.map((d, i) => {
+              const day = addDays(monday, i);
+              const done = doneDays.has(day);
+              const plannedDay = !!programme?.schedule[i] && !programme.optional.includes(i);
+              return (
+                <li key={d} className="flex flex-col items-center gap-2">
+                  <span className={cx('text-[13px]', i === dow ? 'font-semibold text-bone' : 'text-dim')}>{d.slice(0, 1)}</span>
+                  <span className={cx('flex h-9 w-9 items-center justify-center rounded-full', done ? 'bg-blood' : plannedDay ? 'bg-coal' : '', i === dow && !done && 'ring-2 ring-accent')}>
+                    {done ? <Check size={18} strokeWidth={3} /> : !plannedDay && <span className="h-1 w-1 rounded-full bg-line-2" />}
+                  </span>
+                  <span className="sr-only">{`${WEEKDAYS[i]}: ${done ? 'trained' : plannedDay ? 'planned' : 'rest'}`}</span>
+                </li>
+              );
+            })}
+          </ol>
+
+          <Link to="/rank" className="card mt-8 flex items-center gap-4 p-4 pr-5 active:bg-ash">
+            <RankEmblem rank={xp.rank} size={68} />
+            <div className="min-w-0 flex-1">
+              <div className="text-[17px] font-semibold">{RANKS[xp.rank].name}</div>
+              <XpBar pct={xp.pct} className="mt-2.5" />
+              <div className="num mt-2 text-[14px] text-mute">{next ? `${xp.toNext.toLocaleString('en-GB')} XP to ${next.name}` : 'Highest rank reached'}</div>
+            </div>
+            <ChevronRight size={18} className="shrink-0 text-dim" aria-hidden />
+          </Link>
         </div>
-      </Section>
-      <div className="h-6" />
+      </div>
     </div>
   );
 }

@@ -5,17 +5,17 @@ import { cx } from './ui';
 interface ToastItem {
   id: number;
   text: ReactNode;
-  tone: 'default' | 'lime' | 'danger';
+  tone: 'default' | 'accent' | 'danger';
 }
 
-const Ctx = createContext<(text: ReactNode, tone?: ToastItem['tone']) => void>(() => {});
+const Ctx = createContext<(text: ReactNode, tone?: ToastItem['tone'], sticky?: boolean) => void>(() => {});
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([]);
-  const push = useCallback((text: ReactNode, tone: ToastItem['tone'] = 'default') => {
+  const push = useCallback((text: ReactNode, tone: ToastItem['tone'] = 'default', sticky = false) => {
     const id = Date.now() + Math.random();
     setItems((x) => [...x.slice(-2), { id, text, tone }]);
-    setTimeout(() => setItems((x) => x.filter((t) => t.id !== id)), 3600);
+    if (!sticky) setTimeout(() => setItems((x) => x.filter((t) => t.id !== id)), 3600);
   }, []);
   return (
     <Ctx.Provider value={push}>
@@ -26,9 +26,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <div
               key={t.id}
               className={cx(
-                'pointer-events-auto mt-2 max-w-md rounded-2xl border px-4 py-3 text-[14px] shadow-2xl backdrop-blur animate-[toastIn_.35s_cubic-bezier(.16,1,.3,1)]',
-                t.tone === 'lime' && 'border-lime/40 bg-[#141a05]/95 text-lime',
-                t.tone === 'danger' && 'border-danger/40 bg-[#1a0907]/95 text-danger',
+                'pointer-events-auto mt-2 max-w-md rounded-2xl border px-5 py-3 text-[16px] shadow-2xl backdrop-blur animate-[toastIn_.35s_cubic-bezier(.16,1,.3,1)]',
+                t.tone === 'accent' && 'border-transparent bg-[#2c2c2e]/95 text-bone',
+                t.tone === 'danger' && 'border-transparent bg-[#2c2c2e]/95 text-danger',
                 t.tone === 'default' && 'border-line bg-ash/95 text-bone',
               )}
             >

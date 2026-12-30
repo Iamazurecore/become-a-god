@@ -22,11 +22,11 @@ export default function Install() {
 
   return (
     <div>
-      <PageHeader back eyebrow="App" title="Install Become a God" sub="Installed, it opens full-screen from your Home Screen, works offline and keeps your data on the device." />
-      <div className="px-5 lg:px-0">
+      <PageHeader back title="Install Become a God" sub="Installed, it opens full-screen from your Home Screen, works offline and keeps your data on the device." />
+      <div className="px-5 md:px-0">
         {standalone ? (
-          <Card className="mt-6 flex items-center gap-3 border-lime/30">
-            <Check className="text-lime" />
+          <Card className="mt-6 flex items-center gap-3 border-accent/30">
+            <Check className="text-accent" />
             <div className="text-[15px]">You’re using the installed app.</div>
           </Card>
         ) : deferred ? (
@@ -50,25 +50,25 @@ export default function Install() {
           <Card>
             <ol className="space-y-4 text-[15px]">
               <li className="flex gap-3">
-                <span className="num flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ash-2 text-[13px] text-lime">1</span>
+                <span className="num flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ash-2 text-[13px] text-accent">1</span>
                 <span>
                   Open this page in <strong>Safari</strong> (on iOS 16.4+ other browsers like Chrome also offer “Add to Home Screen” in their share menu).
                 </span>
               </li>
               <li className="flex gap-3">
-                <span className="num flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ash-2 text-[13px] text-lime">2</span>
+                <span className="num flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ash-2 text-[13px] text-accent">2</span>
                 <span className="flex flex-wrap items-center gap-1.5">
-                  Tap the <Share size={16} className="inline text-lime" /> <strong>Share</strong> button.
+                  Tap the <Share size={16} className="inline text-accent" /> <strong>Share</strong> button.
                 </span>
               </li>
               <li className="flex gap-3">
-                <span className="num flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ash-2 text-[13px] text-lime">3</span>
+                <span className="num flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ash-2 text-[13px] text-accent">3</span>
                 <span className="flex flex-wrap items-center gap-1.5">
-                  Scroll and choose <PlusSquare size={16} className="inline text-lime" /> <strong>Add to Home Screen</strong>.
+                  Scroll and choose <PlusSquare size={16} className="inline text-accent" /> <strong>Add to Home Screen</strong>.
                 </span>
               </li>
               <li className="flex gap-3">
-                <span className="num flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ash-2 text-[13px] text-lime">4</span>
+                <span className="num flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ash-2 text-[13px] text-accent">4</span>
                 <span>
                   Keep <strong>Open as Web App</strong> on, tap <strong>Add</strong>, then open it from your Home Screen.
                 </span>
@@ -80,7 +80,7 @@ export default function Install() {
         <Section title="Android & desktop (Chrome, Edge)">
           <Card>
             <p className="flex flex-wrap items-center gap-1.5 text-[15px]">
-              Use the install icon in the address bar, or open the browser menu <MoreVertical size={16} className="inline text-lime" /> and choose <strong>Install app</strong>.
+              Use the install icon in the address bar, or open the browser menu <MoreVertical size={16} className="inline text-accent" /> and choose <strong>Install app</strong>.
             </p>
           </Card>
         </Section>

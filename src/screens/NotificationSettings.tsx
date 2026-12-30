@@ -14,8 +14,8 @@ export default function NotificationSettings() {
 
   return (
     <div>
-      <PageHeader back eyebrow="Settings" title="Notifications" sub="Encouraging, never guilt-based, and never on rest days unless you ask." />
-      <div className="px-5 lg:px-0">
+      <PageHeader back title="Notifications" sub="Encouraging, never guilt-based, and never on rest days unless you ask." />
+      <div className="px-5 md:px-0">
         <Card className="mt-6">
           <Toggle
             checked={n.enabled && perm === 'granted'}
@@ -25,7 +25,7 @@ export default function NotificationSettings() {
               setPerm(p);
               if (p === 'granted') {
                 await set({ enabled: true });
-                toast('Notifications on.', 'lime');
+                toast('Notifications on.', 'accent');
               } else if (p === 'unsupported') toast('This browser doesn’t support notifications here. On iPhone, install the app to your Home Screen first (iOS 16.4+).', 'danger');
               else toast('Permission was not granted. You can allow it in your device settings.', 'danger');
             }}
@@ -34,7 +34,7 @@ export default function NotificationSettings() {
           />
         </Card>
         <Section title="What to send">
-          <Card className="divide-y divide-line py-1">
+          <Card className="rows py-1">
             <Toggle checked={n.workoutReminders} onChange={(v) => set({ workoutReminders: v })} label="Workout reminders" description="On planned training days if you haven’t trained yet." />
             <Toggle checked={n.restDayReminders} onChange={(v) => set({ restDayReminders: v })} label="Rest-day reminders" description="Off by default. Suggests optional recovery." />
             <Toggle checked={n.missionUpdates} onChange={(v) => set({ missionUpdates: v })} label="Mission completions" />

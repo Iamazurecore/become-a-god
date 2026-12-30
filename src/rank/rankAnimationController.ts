@@ -48,7 +48,7 @@ export function rankUpTimeline(r: RankUpRefs, reduced: boolean, onImpact?: () =>
     tl.to(s, { opacity: 1, duration: 0.05 }, 0.78).to(s, { x: Math.cos(a) * d, y: Math.sin(a) * d, opacity: 0, scale: 0.2, duration: 1 + Math.random() * 0.6, ease: 'power3.out' }, 0.8);
   });
   tl.to(r.eyebrow, { opacity: 1, y: 0, duration: 0.4 }, 1.15)
-    .fromTo(r.title, { opacity: 0, y: 18, letterSpacing: '0.4em' }, { opacity: 1, y: 0, letterSpacing: '0.02em', duration: 0.8, ease: 'expo.out' }, 1.3)
+    .fromTo(r.title, { opacity: 0, y: 18, letterSpacing: '0.1em' }, { opacity: 1, y: 0, letterSpacing: '-0.022em', duration: 0.8, ease: 'expo.out' }, 1.3)
     .to(r.transition, { opacity: 1, y: 0, duration: 0.5 }, 1.75)
     .to(r.summary, { opacity: 1, y: 0, duration: 0.5 }, 2.0)
     .to(r.message, { opacity: 1, y: 0, duration: 0.6 }, 2.3)
@@ -61,8 +61,7 @@ export interface IntroRefs {
   particles: HTMLElement[];
   logo: HTMLElement;
   motto: HTMLElement;
-  shieldOutline: SVGPathElement;
-  shieldWrap: HTMLElement;
+    shieldWrap: HTMLElement;
   rank: HTMLElement;
   line1: HTMLElement;
   line2: HTMLElement;
@@ -77,19 +76,16 @@ export function introTimeline(r: IntroRefs, reduced: boolean, onReveal?: () => v
     tl.call(() => onReveal?.());
     return tl;
   }
-  const len = r.shieldOutline.getTotalLength();
   gsap.set(items, { opacity: 0, y: 14 });
   gsap.set(r.shieldWrap, { scale: 0.9, y: 0 });
-  gsap.set(r.shieldOutline, { strokeDasharray: len, strokeDashoffset: len });
   r.particles.forEach((p) => {
     gsap.set(p, { x: gsap.utils.random(-180, 180), y: gsap.utils.random(-320, 320), opacity: 0, scale: gsap.utils.random(0.4, 1.2) });
     tl.to(p, { opacity: gsap.utils.random(0.15, 0.6), duration: 1.2 }, gsap.utils.random(0, 1.2));
     gsap.to(p, { y: '-=60', duration: gsap.utils.random(6, 12), repeat: -1, yoyo: true, ease: 'sine.inOut' });
   });
   tl.to(r.logo, { opacity: 1, y: 0, duration: 1, ease: 'power2.out' }, 0.5)
-    .fromTo(r.motto, { opacity: 0, letterSpacing: '0.6em' }, { opacity: 1, y: 0, letterSpacing: '0.32em', duration: 1.1, ease: 'expo.out' }, 1.1)
+    .fromTo(r.motto, { opacity: 0, letterSpacing: '0.1em' }, { opacity: 1, y: 0, letterSpacing: '0em', duration: 1.1, ease: 'expo.out' }, 1.1)
     .to(r.shieldWrap, { opacity: 1, duration: 0.3 }, 1.9)
-    .to(r.shieldOutline, { strokeDashoffset: 0, duration: 1.3, ease: 'power2.inOut' }, 1.9)
     .to(r.shieldWrap, { scale: 1, duration: 1.2, ease: 'expo.out' }, 2.8)
     .call(() => onReveal?.(), [], 2.9)
     .to(r.rank, { opacity: 1, y: 0, duration: 0.7, ease: 'power2.out' }, 3.0)

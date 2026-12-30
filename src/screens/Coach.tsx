@@ -60,15 +60,15 @@ export default function Coach() {
 
   const saveRoutine = async (r: WorkoutTemplate) => {
     await db.templates.put({ ...r, updatedAt: Date.now() });
-    toast('Routine saved to My routines.', 'lime');
+    toast('Routine saved to My routines.', 'accent');
     nav(`/workouts/t/${r.id}`);
   };
 
   return (
-    <div className="flex min-h-[calc(100dvh-88px)] flex-col lg:min-h-dvh">
+    <div className="flex min-h-[calc(100dvh-88px)] flex-col md:min-h-dvh">
       <PageHeader
         back
-        eyebrow="On-device analysis"
+       
         title="Fitness coach"
         right={
           <>
@@ -83,11 +83,11 @@ export default function Coach() {
           </>
         }
       />
-      <div className="flex-1 px-5 pt-4 lg:px-0">
+      <div className="flex-1 px-5 pt-4 md:px-0">
         {messages.length === 0 && (
           <div className="card p-5">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-lime/10 text-lime">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-accent/10 text-accent">
                 <Bot size={20} />
               </div>
               <div className="text-[15px] font-semibold">Ask about your training</div>
@@ -100,7 +100,7 @@ export default function Coach() {
             const payload = m.payload ? (JSON.parse(m.payload) as { routine?: WorkoutTemplate; links?: { label: string; to: string }[] }) : {};
             return (
               <div key={m.id} className={cx('flex', m.role === 'user' ? 'justify-end' : 'justify-start')}>
-                <div className={cx('max-w-[88%] whitespace-pre-wrap rounded-[20px] px-4 py-3 text-[14px] leading-relaxed', m.role === 'user' ? 'rounded-br-md bg-lime text-lime-ink' : 'rounded-bl-md border border-line bg-coal')}>
+                <div className={cx('max-w-[88%] whitespace-pre-wrap rounded-[20px] px-4 py-3 text-[14px] leading-relaxed', m.role === 'user' ? 'rounded-br-md bg-blood text-accent-ink' : 'rounded-bl-md border border-line bg-coal')}>
                   {m.text}
                   {payload.routine && (
                     <Button size="sm" className="mt-3" onClick={() => saveRoutine(payload.routine!)}>
@@ -110,7 +110,7 @@ export default function Coach() {
                   {payload.links && (
                     <div className="mt-3 flex flex-wrap gap-2">
                       {payload.links.map((l) => (
-                        <Link key={l.to + l.label} to={l.to} className="rounded-full bg-ash-2 px-3 py-1.5 text-[12px] text-lime hover:bg-ash-3">
+                        <Link key={l.to + l.label} to={l.to} className="rounded-full bg-ash-2 px-3 py-1.5 text-[12px] text-accent hover:bg-ash-3">
                           {l.label}
                         </Link>
                       ))}
@@ -125,8 +125,8 @@ export default function Coach() {
         </div>
       </div>
 
-      <div className="sticky bottom-[calc(64px+env(safe-area-inset-bottom))] z-10 bg-gradient-to-t from-ink via-ink to-transparent px-5 pb-3 pt-6 lg:bottom-0 lg:px-0">
-        <div className="no-scrollbar -mx-5 mb-3 flex gap-2 overflow-x-auto px-5 lg:mx-0 lg:px-0">
+      <div className="sticky bottom-[calc(64px+env(safe-area-inset-bottom))] z-10 bg-gradient-to-t from-ink via-ink to-transparent px-5 pb-3 pt-6 md:bottom-0 md:px-0">
+        <div className="no-scrollbar -mx-5 mb-3 flex gap-2 overflow-x-auto px-5 md:mx-0 md:px-0">
           {SUGGESTIONS.map((s) => (
             <Chip key={s} onClick={() => send(s)}>
               {s}
@@ -142,14 +142,14 @@ export default function Coach() {
         >
           <label className="flex-1">
             <span className="sr-only">Message the coach</span>
-            <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask your coach…" className="h-12 w-full rounded-full border border-line bg-ash px-5 outline-none focus:border-lime" />
+            <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask your coach…" className="h-12 w-full rounded-full border border-line bg-ash px-5 outline-none focus:border-accent" />
           </label>
           {prefs.coachEndpoint && (
-            <IconButton label={useRemote ? 'Using AI endpoint' : 'Using on-device coach'} type="button" onClick={() => setUseRemote((v) => !v)} className={cx('h-12 w-12', useRemote && 'bg-lime/15 text-lime')}>
+            <IconButton label={useRemote ? 'Using AI endpoint' : 'Using on-device coach'} type="button" onClick={() => setUseRemote((v) => !v)} className={cx('h-12 w-12', useRemote && 'bg-accent/15 text-accent')}>
               <Cloud size={18} />
             </IconButton>
           )}
-          <IconButton label="Send" type="submit" disabled={!input.trim() || busy} className="h-12 w-12 bg-lime text-lime-ink hover:bg-lime">
+          <IconButton label="Send" type="submit" disabled={!input.trim() || busy} className="h-12 w-12 bg-blood text-accent-ink hover:bg-blood">
             <ArrowUp size={20} />
           </IconButton>
         </form>
@@ -166,7 +166,7 @@ export default function Coach() {
               const v = endpoint.trim();
               if (v && !/^https:\/\//i.test(v)) return toast('The endpoint must use https://', 'danger');
               await updatePrefs({ coachEndpoint: v || undefined });
-              toast('Saved.', 'lime');
+              toast('Saved.', 'accent');
               setSettings(false);
             }}
           >

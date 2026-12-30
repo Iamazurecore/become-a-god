@@ -19,12 +19,14 @@ import { Library } from '@/screens/Library';
 import { ExerciseDetail } from '@/screens/ExerciseDetail';
 import { Player } from '@/screens/Player';
 import { Completion } from '@/screens/Completion';
-import { Profile } from '@/screens/Profile';
+import { Profile, SettingsScreen } from '@/screens/Profile';
 import { Splash } from '@/components/Splash';
 
 const ProgrammeDetails = lazy(() => import('@/screens/ProgrammeDetails'));
 const RoutineEditor = lazy(() => import('@/screens/RoutineEditor'));
 const ProgressHome = lazy(() => import('@/screens/ProgressHome'));
+const Totals = lazy(() => import('@/screens/Totals'));
+const AllWorkouts = lazy(() => import('@/screens/AllWorkouts'));
 const Measurements = lazy(() => import('@/screens/Measurements'));
 const Photos = lazy(() => import('@/screens/Photos'));
 const Records = lazy(() => import('@/screens/Records'));
@@ -52,14 +54,16 @@ function useServiceWorker() {
             toast(
               <span className="flex items-center gap-3">
                 Update available.
-                <button className="font-semibold text-lime underline" onClick={() => update(true)}>
+                <button className="font-semibold text-accent underline" onClick={() => update(true)}>
                   Reload
                 </button>
               </span>,
+              'default',
+              true,
             );
           },
           onOfflineReady() {
-            toast('Ready to work offline.', 'lime');
+            toast('Ready to work offline.', 'accent');
           },
         });
       })
@@ -90,7 +94,7 @@ function Background() {
     if (!profile || programme === undefined || !templates.length || !xp.loaded) return;
     const run = async () => {
       const { completed } = await refreshMissions({ profile, programme, templates, prefs });
-      if (ran.current) completed.forEach((m) => toast(`Mission complete · ${m.title} · +${m.xp} XP`, 'lime'));
+      if (ran.current) completed.forEach((m) => toast(`Mission complete: ${m.title}, +${m.xp} XP`, 'accent'));
       ran.current = true;
       await evaluateReminders({ prefs, programme, templates, xpToNext: xp.next === null ? null : xp.toNext });
     };
@@ -132,21 +136,25 @@ function Gate() {
           <Route path="/complete/:id" element={<Completion />} />
           <Route path="/" element={shell(<Dashboard />)} />
           <Route path="/workouts" element={shell(<WorkoutsHome />)} />
+          <Route path="/workouts/all" element={shell(<AllWorkouts />)} />
           <Route path="/workouts/programme" element={shell(<ProgrammeDetails />)} />
           <Route path="/workouts/t/:id" element={shell(<TemplateDetail />)} />
           <Route path="/workouts/edit/:id" element={shell(<RoutineEditor />)} />
           <Route path="/library" element={shell(<Library />)} />
           <Route path="/library/:id" element={shell(<ExerciseDetail />)} />
           <Route path="/progress" element={shell(<ProgressHome />)} />
+          <Route path="/progress/totals" element={shell(<Totals />)} />
           <Route path="/progress/measurements" element={shell(<Measurements />)} />
           <Route path="/progress/photos" element={shell(<Photos />)} />
           <Route path="/progress/records" element={shell(<Records />)} />
           <Route path="/progress/history" element={shell(<History />)} />
           <Route path="/progress/history/:id" element={shell(<SessionDetail />)} />
           <Route path="/rank" element={shell(<RankProfile />)} />
+          <Route path="/rank/:section" element={shell(<RankProfile />)} />
           <Route path="/missions" element={shell(<Missions />)} />
           <Route path="/coach" element={shell(<Coach />)} />
           <Route path="/profile" element={shell(<Profile />)} />
+          <Route path="/profile/settings" element={shell(<SettingsScreen />)} />
           <Route path="/profile/assessment" element={<Onboarding mode="reassess" />} />
           <Route path="/profile/install" element={shell(<Install />)} />
           <Route path="/profile/backup" element={shell(<Backup />)} />

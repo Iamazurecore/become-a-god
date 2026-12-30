@@ -1,7 +1,7 @@
 import { forwardRef, useEffect, useId, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, ChevronLeft, Minus, Plus, X } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Check, ChevronLeft, ChevronRight, Minus, Plus, X } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
 
 export function cx(...c: (string | false | null | undefined)[]) {
   return c.filter(Boolean).join(' ');
@@ -22,10 +22,10 @@ export const Button = forwardRef<HTMLButtonElement, BtnProps>(function Button({ 
       {...rest}
       className={cx(
         'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold transition-[transform,background,opacity] duration-150 active:scale-[0.97] disabled:opacity-40 disabled:pointer-events-none select-none',
-        size === 'sm' && 'h-9 px-4 text-[13px]',
-        size === 'md' && 'h-12 px-6 text-[15px]',
-        size === 'lg' && 'h-14 px-5 text-[14px] tracking-[0.06em] uppercase font-bold',
-        variant === 'primary' && 'bg-lime text-lime-ink hover:bg-[#d4ff59]',
+        size === 'sm' && 'h-9 px-4 text-[15px]',
+        size === 'md' && 'h-12 px-6 text-[17px]',
+        size === 'lg' && 'h-[52px] px-6 text-[17px]',
+        variant === 'primary' && 'bg-blood text-accent-ink hover:bg-accent-2',
         variant === 'secondary' && 'bg-bone text-ink hover:bg-white',
         variant === 'ghost' && 'bg-ash-2 text-bone hover:bg-ash-3',
         variant === 'outline' && 'border border-line-2 text-bone hover:bg-ash',
@@ -69,7 +69,7 @@ export function Chip({ active, children, onClick, className }: { active?: boolea
       aria-pressed={onClick ? !!active : undefined}
       className={cx(
         'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 h-9 text-[13px] font-medium transition whitespace-nowrap',
-        active ? 'border-lime bg-lime/10 text-lime' : 'border-line-2 text-bone/85 hover:border-dim',
+        active ? 'border-transparent bg-bone text-ink' : 'border-transparent bg-coal text-bone',
         className,
       )}
     >
@@ -78,13 +78,13 @@ export function Chip({ active, children, onClick, className }: { active?: boolea
   );
 }
 
-export function Tag({ children, tone = 'default' }: { children: ReactNode; tone?: 'default' | 'lime' | 'warn' | 'danger' | 'gold' }) {
+export function Tag({ children, tone = 'default' }: { children: ReactNode; tone?: 'default' | 'accent' | 'warn' | 'danger' | 'gold' }) {
   return (
     <span
       className={cx(
-        'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.08em]',
+        'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-medium',
         tone === 'default' && 'bg-ash-2 text-mute',
-        tone === 'lime' && 'bg-lime/12 text-lime',
+        tone === 'accent' && 'bg-accent/12 text-accent',
         tone === 'warn' && 'bg-warn/12 text-warn',
         tone === 'danger' && 'bg-danger/12 text-danger',
         tone === 'gold' && 'bg-gold/12 text-gold',
@@ -98,30 +98,30 @@ export function Tag({ children, tone = 'default' }: { children: ReactNode; tone?
 export function Stat({ label, value, sub, accent }: { label: string; value: ReactNode; sub?: ReactNode; accent?: boolean }) {
   return (
     <div className="min-w-0">
-      <div className={cx('font-display num text-[28px] leading-none', accent && 'text-lime')}>{value}</div>
+      <div className={cx('font-display num text-[28px] leading-none', accent && 'text-accent')}>{value}</div>
       <div className="mt-2 text-[12px] leading-tight text-mute">{label}</div>
       {sub && <div className="mt-0.5 text-[11px] text-dim">{sub}</div>}
     </div>
   );
 }
 
-export function ProgressBar({ value, className, tone = 'lime', label }: { value: number; className?: string; tone?: 'lime' | 'bone' | 'gold'; label?: string }) {
+export function ProgressBar({ value, className, tone = 'accent', label }: { value: number; className?: string; tone?: 'accent' | 'bone' | 'gold'; label?: string }) {
   const v = Math.max(0, Math.min(1, value));
   return (
     <div className={cx('h-1.5 w-full overflow-hidden rounded-full bg-ash-3', className)} role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(v * 100)}>
-      <div className={cx('h-full rounded-full transition-[width] duration-700 ease-out', tone === 'lime' ? 'bg-lime' : tone === 'gold' ? 'bg-gold' : 'bg-bone')} style={{ width: `${v * 100}%` }} />
+      <div className={cx('h-full rounded-full transition-[width] duration-700 ease-out', tone === 'accent' ? 'bg-accent' : tone === 'gold' ? 'bg-gold' : 'bg-bone')} style={{ width: `${v * 100}%` }} />
     </div>
   );
 }
 
-export function Ring({ value, size = 64, stroke = 6, children, tone = '#c8ff2e' }: { value: number; size?: number; stroke?: number; children?: ReactNode; tone?: string }) {
+export function Ring({ value, size = 64, stroke = 6, children, tone = '#ff3b3f' }: { value: number; size?: number; stroke?: number; children?: ReactNode; tone?: string }) {
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const v = Math.max(0, Math.min(1, value));
   return (
     <div className="relative inline-flex items-center justify-center" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90" aria-hidden>
-        <circle cx={size / 2} cy={size / 2} r={r} stroke="#232323" strokeWidth={stroke} fill="none" />
+        <circle cx={size / 2} cy={size / 2} r={r} stroke="#3a3a3c" strokeWidth={stroke} fill="none" />
         <circle cx={size / 2} cy={size / 2} r={r} stroke={tone} strokeWidth={stroke} fill="none" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - v)} style={{ transition: 'stroke-dashoffset .8s cubic-bezier(.16,1,.3,1)' }} />
       </svg>
       <div className="absolute inset-0 flex items-center justify-center">{children}</div>
@@ -129,26 +129,43 @@ export function Ring({ value, size = 64, stroke = 6, children, tone = '#c8ff2e' 
   );
 }
 
-export function PageHeader({ title, eyebrow, back, right, sub }: { title: ReactNode; eyebrow?: ReactNode; back?: boolean | string; right?: ReactNode; sub?: ReactNode }) {
+/** Large-title header. Screens you push to get a back button; tab roots don't. */
+export function PageHeader({ title, back, right, sub }: { title: ReactNode; back?: boolean | string; right?: ReactNode; sub?: ReactNode }) {
   const nav = useNavigate();
   return (
-    <header className="pt-safe px-5 lg:px-0">
-      <div className="flex min-h-12 items-center justify-between gap-3 pt-2">
-        {back ? (
-          <IconButton label="Back" onClick={() => (typeof back === 'string' ? nav(back) : nav(-1))}>
-            <ChevronLeft size={20} />
+    <header className="pt-safe px-5 md:px-0">
+      {back && (
+        <div className="flex min-h-12 items-center justify-between gap-3 pt-1">
+          <IconButton label="Back" onClick={() => (typeof back === 'string' ? nav(back) : nav(-1))} className="-ml-1">
+            <ChevronLeft size={22} />
           </IconButton>
-        ) : (
-          <span />
-        )}
-        <div className="flex items-center gap-2">{right}</div>
+          <div className="flex items-center gap-2">{right}</div>
+        </div>
+      )}
+      <div className={cx('flex items-end justify-between gap-3', back ? 'mt-4' : 'min-h-11 pt-6')}>
+        <h1 className="font-display min-w-0 text-[34px]">{title}</h1>
+        {!back && right && <div className="flex shrink-0 items-center gap-2">{right}</div>}
       </div>
-      <div className="mt-3">
-        {eyebrow && <div className="eyebrow mb-2">{eyebrow}</div>}
-        <h1 className="font-display text-[34px] uppercase sm:text-[40px]">{title}</h1>
-        {sub && <p className="mt-3 max-w-prose text-[15px] leading-relaxed text-mute">{sub}</p>}
-      </div>
+      {sub && <p className="mt-2 max-w-prose text-[17px] leading-snug text-mute">{sub}</p>}
     </header>
+  );
+}
+
+/** Grouped list of links, iOS Settings style. */
+export function NavList({ items, className }: { items: { to: string; title: ReactNode; value?: ReactNode; sub?: ReactNode }[]; className?: string }) {
+  return (
+    <div className={cx('card rows overflow-hidden', className)}>
+      {items.map((i) => (
+        <Link key={i.to} to={i.to} className="flex min-h-[54px] items-center gap-3 px-5 py-3 transition active:bg-ash">
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[17px]">{i.title}</span>
+            {i.sub && <span className="block truncate text-[14px] text-mute">{i.sub}</span>}
+          </span>
+          {i.value !== undefined && <span className="num shrink-0 text-[17px] text-mute">{i.value}</span>}
+          <ChevronRight size={18} className="shrink-0 text-dim" aria-hidden />
+        </Link>
+      ))}
+    </div>
   );
 }
 
@@ -157,7 +174,7 @@ export function Section({ title, action, children, className }: { title?: ReactN
     <section className={cx('mt-8', className)}>
       {(title || action) && (
         <div className="mb-3 flex items-end justify-between gap-3 px-1">
-          {title && <h2 className="eyebrow">{title}</h2>}
+          {title && <h2 className="font-display text-[20px]">{title}</h2>}
           {action}
         </div>
       )}
@@ -191,11 +208,11 @@ export function Sheet({ open, onClose, title, children, footer, dismissible = tr
       <div className="absolute inset-0 bg-black/70 backdrop-blur-sm animate-[fadeIn_.2s_ease-out]" onClick={dismissible ? onClose : undefined} />
       <div
         ref={ref}
-        className="relative max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-[28px] border border-line bg-coal pb-safe sm:rounded-[28px] animate-[sheetIn_.32s_cubic-bezier(.16,1,.3,1)]"
+        className="relative max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-[28px] bg-coal pb-safe sm:rounded-[28px] animate-[sheetIn_.32s_cubic-bezier(.16,1,.3,1)]"
       >
         <div className="sticky top-0 z-10 flex items-center justify-between gap-3 bg-coal/95 px-5 pb-3 pt-4 backdrop-blur">
           <div className="mx-auto h-1 w-10 rounded-full bg-line-2 sm:hidden absolute left-1/2 top-2 -translate-x-1/2" />
-          <h2 id={id} className="font-display pt-2 text-[20px] uppercase">
+          <h2 id={id} className="font-display pt-2 text-[20px]">
             {title}
           </h2>
           {dismissible && (
@@ -205,7 +222,7 @@ export function Sheet({ open, onClose, title, children, footer, dismissible = tr
           )}
         </div>
         <div className="px-5 pb-4">{children}</div>
-        {footer && <div className="sticky bottom-0 border-t border-line bg-coal px-5 pb-2 pt-3">{footer}</div>}
+        {footer && <div className="sticky bottom-0 bg-coal px-5 pb-2 pt-3">{footer}</div>}
       </div>
       <style>{`@keyframes fadeIn{from{opacity:0}}@keyframes sheetIn{from{transform:translateY(40px);opacity:0}}`}</style>
     </div>,
@@ -246,7 +263,7 @@ export function Toggle({ checked, onChange, label, description }: { checked: boo
   return (
     <div className="flex items-center justify-between gap-4 py-3">
       <label htmlFor={id} className="min-w-0 flex-1">
-        <div className="text-[15px]">{label}</div>
+        <div className="text-[17px]">{label}</div>
         {description && <div className="mt-0.5 text-[13px] leading-snug text-mute">{description}</div>}
       </label>
       <button
@@ -254,9 +271,9 @@ export function Toggle({ checked, onChange, label, description }: { checked: boo
         role="switch"
         aria-checked={checked}
         onClick={() => onChange(!checked)}
-        className={cx('relative h-7 w-12 shrink-0 rounded-full transition-colors', checked ? 'bg-lime' : 'bg-ash-3')}
+        className={cx('relative h-[31px] w-[51px] shrink-0 rounded-full transition-colors', checked ? 'bg-blood' : 'bg-ash-3')}
       >
-        <span className={cx('absolute top-1 h-5 w-5 rounded-full transition-transform', checked ? 'translate-x-6 bg-lime-ink' : 'translate-x-1 bg-mute')} />
+        <span className={cx('absolute left-0 top-[2px] h-[27px] w-[27px] rounded-full bg-white shadow transition-transform', checked ? 'translate-x-[22px]' : 'translate-x-[2px]')} />
       </button>
     </div>
   );
@@ -264,14 +281,14 @@ export function Toggle({ checked, onChange, label, description }: { checked: boo
 
 export function Segmented<T extends string | number>({ value, onChange, options, label }: { value: T; onChange: (v: T) => void; options: { value: T; label: ReactNode }[]; label: string }) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex gap-1 rounded-full bg-ash-2 p-1">
+    <div role="radiogroup" aria-label={label} className="flex gap-1 rounded-xl bg-ash p-[3px]">
       {options.map((o) => (
         <button
           key={String(o.value)}
           role="radio"
           aria-checked={o.value === value}
           onClick={() => onChange(o.value)}
-          className={cx('h-9 flex-1 rounded-full px-3 text-[13px] font-semibold transition', o.value === value ? 'bg-bone text-ink' : 'text-mute hover:text-bone')}
+          className={cx('h-9 flex-1 rounded-[9px] px-2 text-[16px] transition', o.value === value ? 'bg-[#636366] text-bone shadow-sm' : 'text-bone/80')}
         >
           {o.label}
         </button>
@@ -286,9 +303,9 @@ export function OptionCard({ selected, onClick, title, description, multi }: { s
       onClick={onClick}
       role={multi ? 'checkbox' : 'radio'}
       aria-checked={selected}
-      className={cx('flex w-full items-center gap-4 rounded-2xl border p-4 text-left transition', selected ? 'border-lime bg-lime/[0.06]' : 'border-line bg-coal hover:border-line-2')}
+      className={cx('flex w-full items-center gap-4 rounded-2xl border p-4 text-left transition', selected ? 'border-accent bg-accent/[0.06]' : 'border-line bg-coal active:opacity-70')}
     >
-      <span className={cx('flex h-6 w-6 shrink-0 items-center justify-center border transition', multi ? 'rounded-md' : 'rounded-full', selected ? 'border-lime bg-lime text-lime-ink' : 'border-line-2')}>
+      <span className={cx('flex h-6 w-6 shrink-0 items-center justify-center border transition', multi ? 'rounded-md' : 'rounded-full', selected ? 'border-accent bg-blood text-accent-ink' : 'border-line-2')}>
         {selected && <Check size={14} strokeWidth={3} />}
       </span>
       <span className="min-w-0">
@@ -303,7 +320,7 @@ export function Empty({ icon, title, body, action }: { icon?: ReactNode; title: 
   return (
     <div className="card flex flex-col items-center px-6 py-10 text-center">
       {icon && <div className="mb-4 text-dim">{icon}</div>}
-      <div className="font-display text-[18px] uppercase">{title}</div>
+      <div className="font-display text-[18px]">{title}</div>
       {body && <p className="mt-2 max-w-sm text-[14px] leading-relaxed text-mute">{body}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>
@@ -316,7 +333,7 @@ export function ListRow({ title, sub, right, onClick, left }: { title: ReactNode
     <Tag onClick={onClick} className={cx('flex w-full items-center gap-4 px-4 py-3.5 text-left', onClick && 'transition hover:bg-ash active:bg-ash-2')}>
       {left}
       <div className="min-w-0 flex-1">
-        <div className="truncate text-[15px] font-medium">{title}</div>
+        <div className="truncate text-[17px]">{title}</div>
         {sub && <div className="mt-0.5 truncate text-[13px] text-mute">{sub}</div>}
       </div>
       {right}
@@ -334,4 +351,4 @@ export function Field({ label, children, hint }: { label: string; children: Reac
   );
 }
 
-export const inputCls = 'h-12 w-full rounded-xl border border-line bg-ash px-4 outline-none transition focus:border-lime';
+export const inputCls = 'h-12 w-full rounded-xl border border-transparent bg-ash px-4 outline-none transition focus:border-accent';

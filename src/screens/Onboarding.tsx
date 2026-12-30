@@ -80,7 +80,7 @@ function PlankTimer({ onUse }: { onUse: (s: number) => void }) {
     <div className="card-ash mt-3 flex items-center justify-between gap-3 p-3">
       <div className="font-display num text-[28px]">{formatClock(elapsed)}</div>
       <div className="flex gap-2">
-        <IconButton label={running ? 'Pause timer' : 'Start timer'} onClick={() => setRunning((r) => !r)} className={running ? '' : 'bg-lime text-lime-ink hover:bg-lime'}>
+        <IconButton label={running ? 'Pause timer' : 'Start timer'} onClick={() => setRunning((r) => !r)} className={running ? '' : 'bg-blood text-accent-ink hover:bg-blood'}>
           {running ? <Pause size={18} /> : <Play size={18} />}
         </IconButton>
         <IconButton
@@ -144,7 +144,7 @@ export function Onboarding({ mode }: { mode: 'initial' | 'reassess' }) {
     try {
       await updatePrefs({ units });
       await applyAssessment({ ...p, fitnessLevel: derivedLevel(p), assessedAt: Date.now(), createdAt: existing?.createdAt ?? Date.now() }, mode === 'reassess');
-      toast(mode === 'reassess' ? 'Programme updated from your new assessment.' : 'Your programme is ready.', 'lime');
+      toast(mode === 'reassess' ? 'Programme updated from your new assessment.' : 'Your programme is ready.', 'accent');
       nav('/', { replace: true });
     } catch (e) {
       toast(`Could not save: ${(e as Error).message}`, 'danger');
@@ -174,7 +174,7 @@ export function Onboarding({ mode }: { mode: 'initial' | 'reassess' }) {
         )}
         <div className="flex flex-1 gap-1 px-2" aria-label={`Step ${step + 1} of ${STEPS.length}`}>
           {STEPS.map((s, i) => (
-            <div key={s} className={cx('h-1 flex-1 rounded-full transition-colors', i <= step ? 'bg-lime' : 'bg-ash-3')} />
+            <div key={s} className={cx('h-1 flex-1 rounded-full transition-colors', i <= step ? 'bg-blood' : 'bg-ash-3')} />
           ))}
         </div>
         <span className="eyebrow num w-10 text-right">
@@ -185,8 +185,8 @@ export function Onboarding({ mode }: { mode: 'initial' | 'reassess' }) {
       <div className="flex-1 py-8" key={step}>
         {step === 0 && (
           <div>
-            <div className="eyebrow text-lime">Personal fitness assessment</div>
-            <h1 className="font-display mt-3 text-[40px] uppercase">Let’s build your programme.</h1>
+            <div className="eyebrow text-accent">Personal fitness assessment</div>
+            <h1 className="font-display mt-3 text-[40px]">Let’s build your programme.</h1>
             <p className="mt-4 text-[15px] leading-relaxed text-mute">
               A few honest answers and three quick tests. Your programme starts where you actually are — not where you wish you were — and progresses only when you prove you’re ready.
             </p>
@@ -201,7 +201,7 @@ export function Onboarding({ mode }: { mode: 'initial' | 'reassess' }) {
 
         {step === 1 && (
           <div>
-            <h1 className="font-display text-[32px] uppercase">About you</h1>
+            <h1 className="font-display text-[32px]">About you</h1>
             <p className="mt-2 text-[14px] text-mute">Used to personalise your plan and track change over time. All optional.</p>
             <div className="mt-6">
               <Segmented label="Units" value={units} onChange={setUnits} options={[{ value: 'metric', label: 'Metric' }, { value: 'imperial', label: 'Imperial' }]} />
@@ -222,7 +222,7 @@ export function Onboarding({ mode }: { mode: 'initial' | 'reassess' }) {
 
         {step === 2 && (
           <div>
-            <h1 className="font-display text-[32px] uppercase">Experience</h1>
+            <h1 className="font-display text-[32px]">Experience</h1>
             <div className="eyebrow mt-6 mb-3">Workout experience</div>
             <div className="flex flex-col gap-2">
               <OptionCard selected={p.experience === 'none'} onClick={() => set('experience', 'none')} title="New to training" description="Little or no structured exercise recently." />
@@ -246,7 +246,7 @@ export function Onboarding({ mode }: { mode: 'initial' | 'reassess' }) {
 
         {step === 3 && (
           <div>
-            <h1 className="font-display text-[32px] uppercase">Ability tests</h1>
+            <h1 className="font-display text-[32px]">Ability tests</h1>
             <p className="mt-2 text-[14px] leading-relaxed text-mute">Do each test fresh, with good form, stopping when form breaks. Estimates are fine — you can re-assess any time.</p>
             <div className="card mt-6 p-5">
               <div className="eyebrow">Max push-ups (full, from toes)</div>
@@ -287,7 +287,7 @@ export function Onboarding({ mode }: { mode: 'initial' | 'reassess' }) {
 
         {step === 4 && (
           <div>
-            <h1 className="font-display text-[32px] uppercase">Schedule</h1>
+            <h1 className="font-display text-[32px]">Schedule</h1>
             <p className="mt-2 text-[14px] text-mute">Pick the days you can realistically train. 3–4 days is the sweet spot. Rest days never break your streak.</p>
             <div className="eyebrow mt-6 mb-3">Available days</div>
             <div className="grid grid-cols-7 gap-1.5">
@@ -297,7 +297,7 @@ export function Onboarding({ mode }: { mode: 'initial' | 'reassess' }) {
                   aria-pressed={p.trainingDays.includes(i)}
                   aria-label={WEEKDAYS[i]}
                   onClick={() => set('trainingDays', toggle(p.trainingDays, i).sort())}
-                  className={cx('flex h-16 flex-col items-center justify-center rounded-2xl border text-[13px] font-semibold transition', p.trainingDays.includes(i) ? 'border-lime bg-lime text-lime-ink' : 'border-line bg-coal text-mute')}
+                  className={cx('flex h-16 flex-col items-center justify-center rounded-2xl border text-[13px] font-semibold transition', p.trainingDays.includes(i) ? 'border-accent bg-blood text-accent-ink' : 'border-line bg-coal text-mute')}
                 >
                   {d}
                 </button>
@@ -317,7 +317,7 @@ export function Onboarding({ mode }: { mode: 'initial' | 'reassess' }) {
 
         {step === 5 && (
           <div>
-            <h1 className="font-display text-[32px] uppercase">Injuries & limits</h1>
+            <h1 className="font-display text-[32px]">Injuries & limits</h1>
             <p className="mt-2 text-[14px] text-mute">Select anything that applies. Exercises that stress these areas will be avoided or replaced.</p>
             <div className="mt-6 flex flex-col gap-2">
               {LIMITS.map((l) => (
@@ -337,7 +337,7 @@ export function Onboarding({ mode }: { mode: 'initial' | 'reassess' }) {
 
         {step === 6 && (
           <div>
-            <h1 className="font-display text-[32px] uppercase">Equipment</h1>
+            <h1 className="font-display text-[32px]">Equipment</h1>
             <p className="mt-2 text-[14px] text-mute">Everything works with no equipment. A loaded backpack or a band unlocks proper pulling and biceps work, which bodyweight alone can’t fully cover.</p>
             <div className="mt-6 flex flex-col gap-2">
               {EQUIP.map((e) => (
@@ -350,7 +350,7 @@ export function Onboarding({ mode }: { mode: 'initial' | 'reassess' }) {
 
         {step === 7 && (
           <div>
-            <h1 className="font-display text-[32px] uppercase">Your goals</h1>
+            <h1 className="font-display text-[32px]">Your goals</h1>
             <p className="mt-2 text-[14px] text-mute">Choose everything that matters. The programme always keeps a balanced, athletic base.</p>
             <div className="mt-6 flex flex-wrap gap-2">
               {GOALS.map((g) => (
@@ -369,8 +369,8 @@ export function Onboarding({ mode }: { mode: 'initial' | 'reassess' }) {
 
         {step === 8 && preview && (
           <div>
-            <div className="eyebrow text-lime">Programme generated</div>
-            <h1 className="font-display mt-2 text-[30px] uppercase">{preview.programme.name}</h1>
+            <div className="eyebrow text-accent">Programme generated</div>
+            <h1 className="font-display mt-2 text-[30px]">{preview.programme.name}</h1>
             <p className="mt-3 text-[14px] leading-relaxed text-mute">
               Starting level: <span className="font-semibold capitalize text-bone">{derivedLevel(p)}</span>. Built from your tests, schedule, equipment and limits.
             </p>
@@ -380,7 +380,7 @@ export function Onboarding({ mode }: { mode: 'initial' | 'reassess' }) {
                 const opt = preview.programme.optional.includes(i);
                 return (
                   <div key={i} className="card-ash flex items-center gap-4 px-4 py-3">
-                    <div className="w-10 text-[12px] font-semibold uppercase text-mute">{WEEKDAYS_SHORT[i]}</div>
+                    <div className="w-10 text-[12px] font-semibold text-mute">{WEEKDAYS_SHORT[i]}</div>
                     <div className="min-w-0 flex-1">
                       <div className={cx('truncate text-[14px] font-semibold', !t && 'text-dim')}>{t ? t.name : 'Rest'}</div>
                       {t && <div className="truncate text-[12px] text-mute">{t.kind === 'strength' ? t.items.map((it) => EXERCISE_MAP[it.exerciseId]?.name).slice(0, 3).join(' · ') : t.focus}</div>}

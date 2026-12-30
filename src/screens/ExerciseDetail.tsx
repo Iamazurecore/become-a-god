@@ -3,24 +3,24 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { AlertTriangle, ArrowDown, ArrowUp, ExternalLink, Plus, Wind } from 'lucide-react';
 import { db } from '@/db/db';
-import { CATEGORY_LABEL, EQUIPMENT_LABEL, EXERCISE_MAP, LEVEL_LABEL, MUSCLE_LABEL, SOURCES, defaultTarget, formatTarget } from '@/data/exercises';
+import { EQUIPMENT_LABEL, EXERCISE_MAP, LEVEL_LABEL, MUSCLE_LABEL, SOURCES, defaultTarget, formatTarget } from '@/data/exercises';
 import type { Exercise } from '@/domain/types';
 import { useTemplates } from '@/hooks/useData';
 import { ExerciseFigure, StartEndFrames } from '@/components/ExerciseFigure';
-import { Button, Card, Empty, ListRow, PageHeader, Section, Sheet, Tag, cx } from '@/components/ui';
+import { Button, Card, Empty, ListRow, PageHeader, Section, Segmented, Sheet, Tag, cx } from '@/components/ui';
 import { useToast } from '@/components/Toast';
 
 function MiniLink({ e, dir }: { e: Exercise; dir?: 'up' | 'down' }) {
   return (
-    <Link to={`/library/${e.id}`} className="card-ash flex items-center gap-3 p-2.5 pr-4 transition hover:border-line-2">
+    <Link to={`/library/${e.id}`} className="card-ash flex items-center gap-3 p-2.5 pr-4 transition active:opacity-70">
       <div className="h-12 w-14 shrink-0 overflow-hidden rounded-lg bg-coal">
         <ExerciseFigure exercise={e} playing={false} label={false} />
       </div>
       <div className="min-w-0 flex-1">
-        <div className="truncate text-[14px] font-medium">{e.name}</div>
+        <div className="truncate text-[16px]">{e.name}</div>
         <div className="text-[12px] text-mute">{LEVEL_LABEL[e.level]}</div>
       </div>
-      {dir === 'up' && <ArrowUp size={16} className="text-lime" />}
+      {dir === 'up' && <ArrowUp size={16} className="text-accent" />}
       {dir === 'down' && <ArrowDown size={16} className="text-mute" />}
     </Link>
   );
@@ -35,6 +35,7 @@ export function ExerciseDetail() {
   const records = useLiveQuery(() => db.records.where('exerciseId').equals(id).toArray(), [id]) ?? [];
   const state = useLiveQuery(() => db.progression.get(id), [id]);
   const [addOpen, setAddOpen] = useState(false);
+  const [tab, setTab] = useState<'how' | 'muscles' | 'safety' | 'more'>('how');
 
   if (!e)
     return (
@@ -62,36 +63,43 @@ export function ExerciseDetail() {
       items: [...t.items, { exerciseId: e.id, sets: e.sets[0], target: defaultTarget(e), rest: e.rest, tempo: e.tempo }],
       updatedAt: Date.now(),
     });
-    toast(`Added to ${t.name}.`, 'lime');
+    toast(`Added to ${t.name}.`, 'accent');
     setAddOpen(false);
   };
 
   return (
     <div>
-      <PageHeader back eyebrow={CATEGORY_LABEL[e.category]} title={e.name} right={<Button size="sm" variant="ghost" icon={<Plus size={16} />} onClick={() => setAddOpen(true)}>Add</Button>} />
-      <div className="px-5 lg:px-0">
-        <p className="mt-3 text-[15px] leading-relaxed text-mute">{e.summary}</p>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <Tag tone={e.level === 'beginner' ? 'lime' : e.level === 'intermediate' ? 'warn' : 'danger'}>{LEVEL_LABEL[e.level]}</Tag>
-          <Tag>Difficulty {e.difficulty}/10</Tag>
-          {e.equipment.map((q) => (
-            <Tag key={q}>{EQUIPMENT_LABEL[q]}</Tag>
-          ))}
-          {e.impact === 'high' && <Tag tone="warn">High impact</Tag>}
-          {e.perSide && <Tag>Each side</Tag>}
-        </div>
-
-        <div className="relative mt-5 overflow-hidden rounded-[28px] border border-line bg-coal">
-          <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(70% 60% at 30% 20%, rgba(200,255,46,.09), transparent 70%)' }} />
+      <PageHeader back title={e.name} right={<Button size="sm" variant="ghost" icon={<Plus size={16} />} onClick={() => setAddOpen(true)}>Add</Button>} />
+      <div className="px-5 md:px-0">
+        <div className="relative mt-5 overflow-hidden rounded-[28px] bg-coal">
           <div className="relative aspect-[4/3] p-4">
             <ExerciseFigure exercise={e} />
           </div>
-          <div className="absolute bottom-3 left-4 text-[11px] text-dim">Lime = primary working muscles</div>
-        </div>
-        <div className="mt-3">
-          <StartEndFrames exercise={e} />
+          <div className="absolute bottom-3 left-4 text-[11px] text-dim">Red shows the main working muscles</div>
         </div>
 
+
+        {(state || maxBest > 0) && (
+          <Card className="mt-3 flex items-center justify-between gap-4">
+            <div>
+              <div className="eyebrow">Your current target</div>
+              <div className="mt-1 text-[15px] font-semibold">{state ? `${state.sets} × ${formatTarget(e, state.target)}` : '—'}</div>
+            </div>
+            <div className="text-right">
+              <div className="eyebrow">Best set</div>
+              <div className="mt-1 text-[15px] font-semibold text-accent">{maxBest ? `${maxBest}${unit}` : '—'}</div>
+            </div>
+          </Card>
+        )}
+
+
+
+
+        <div className="mt-5">
+          <Segmented label="Exercise information" value={tab} onChange={setTab} options={[{ value: 'how', label: 'How to' }, { value: 'muscles', label: 'Muscles' }, { value: 'safety', label: 'Safety' }, { value: 'more', label: 'More' }]} />
+        </div>
+        {tab === 'how' && (
+          <>
         <Card className="mt-4 grid grid-cols-3 gap-3 text-center">
           <div>
             <div className="font-display num text-[22px]">
@@ -109,47 +117,17 @@ export function ExerciseDetail() {
           </div>
           {e.tempo && <div className="col-span-3 border-t border-line pt-3 text-[13px] text-mute">Tempo {e.tempo} (lower – pause – lift, seconds)</div>}
         </Card>
-
-        {(state || maxBest > 0) && (
-          <Card className="mt-3 flex items-center justify-between gap-4">
-            <div>
-              <div className="eyebrow">Your current target</div>
-              <div className="mt-1 text-[15px] font-semibold">{state ? `${state.sets} × ${formatTarget(e, state.target)}` : '—'}</div>
-            </div>
-            <div className="text-right">
-              <div className="eyebrow">Best set</div>
-              <div className="mt-1 text-[15px] font-semibold text-lime">{maxBest ? `${maxBest}${unit}` : '—'}</div>
-            </div>
-          </Card>
-        )}
-
-        <Section title="Target muscles">
-          <Card>
-            <div className="flex flex-wrap gap-2">
-              {e.primary.map((m) => (
-                <Tag key={m} tone="lime">
-                  Primary · {MUSCLE_LABEL[m]}
-                </Tag>
-              ))}
-              {e.secondary.map((m) => (
-                <Tag key={m}>Assists · {MUSCLE_LABEL[m]}</Tag>
-              ))}
-            </div>
-            <p className="mt-4 text-[14px] leading-relaxed text-mute">{e.involvement}</p>
-          </Card>
-        </Section>
-
         <Section title="How to perform">
           <Card>
-            <div className="eyebrow text-lime">Starting position</div>
+            <div className="eyebrow text-accent">Starting position</div>
             <p className="mt-1.5 text-[15px] leading-relaxed">{e.start}</p>
             <ol className="mt-5 space-y-4">
               {e.steps.map((s, i) => (
                 <li key={i} className="flex gap-4">
-                  <span className="font-display num flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ash-2 text-[14px] text-lime">{i + 1}</span>
+                  <span className="font-display num flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ash-2 text-[14px] text-accent">{i + 1}</span>
                   <div>
                     <div className="text-[15px] font-semibold">
-                      Step {i + 1}: {s.t}
+                      {s.t}
                     </div>
                     <p className="mt-0.5 text-[14px] leading-relaxed text-mute">{s.d}</p>
                   </div>
@@ -174,7 +152,52 @@ export function ExerciseDetail() {
             </div>
           </Card>
         </Section>
+          </>
+        )}
+        {tab === 'muscles' && (
+          <>
+        <p className="mt-6 text-[17px] leading-relaxed text-mute">{e.summary}</p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Tag>{LEVEL_LABEL[e.level]}</Tag>
+          <Tag>Difficulty {e.difficulty}/10</Tag>
+          {e.equipment.map((q) => (
+            <Tag key={q}>{EQUIPMENT_LABEL[q]}</Tag>
+          ))}
+          {e.impact === 'high' && <Tag tone="warn">High impact</Tag>}
+          {e.perSide && <Tag>Each side</Tag>}
+        </div>
 
+        <Section title="Target muscles">
+          <Card>
+            <div className="flex flex-wrap gap-2">
+              {e.primary.map((m) => (
+                <Tag key={m} tone="accent">
+                  Primary · {MUSCLE_LABEL[m]}
+                </Tag>
+              ))}
+              {e.secondary.map((m) => (
+                <Tag key={m}>Assists · {MUSCLE_LABEL[m]}</Tag>
+              ))}
+            </div>
+            <p className="mt-4 text-[14px] leading-relaxed text-mute">{e.involvement}</p>
+          </Card>
+        </Section>
+          </>
+        )}
+        {tab === 'safety' && (
+          <>
+        <Section title="Safety">
+          <div className="rounded-[22px] border border-warn/25 bg-warn/[0.05] p-5">
+            <ul className="space-y-2.5 text-[14px] leading-relaxed">
+              {[...e.safety, 'Stop if you feel sharp pain, chest pain, dizziness or unusual breathlessness.'].map((s) => (
+                <li key={s} className="flex gap-3">
+                  <AlertTriangle size={16} className="mt-0.5 shrink-0 text-warn" />
+                  {s}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Section>
         {e.mistakes.length > 0 && (
           <Section title="Common mistakes">
             <Card>
@@ -190,19 +213,13 @@ export function ExerciseDetail() {
           </Section>
         )}
 
-        <Section title="Safety">
-          <div className="rounded-[22px] border border-warn/25 bg-warn/[0.05] p-5">
-            <ul className="space-y-2.5 text-[14px] leading-relaxed">
-              {[...e.safety, 'Stop if you feel sharp pain, chest pain, dizziness or unusual breathlessness.'].map((s) => (
-                <li key={s} className="flex gap-3">
-                  <AlertTriangle size={16} className="mt-0.5 shrink-0 text-warn" />
-                  {s}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </Section>
-
+          </>
+        )}
+        {tab === 'more' && (
+          <>
+        <div className="mt-3">
+          <StartEndFrames exercise={e} />
+        </div>
         {(e.easier.length > 0 || e.harder.length > 0 || e.lowImpactAlt) && (
           <Section title="Variations">
             <div className="grid gap-2 sm:grid-cols-2">
@@ -238,11 +255,13 @@ export function ExerciseDetail() {
           </Card>
           <p className="mt-2 px-1 text-[12px] leading-relaxed text-dim">Instructions are written in plain language and aligned with general guidance from these organisations; they are not a substitute for individual advice from a qualified professional.</p>
         </Section>
+          </>
+        )}
         <div className="h-6" />
       </div>
 
       <Sheet open={addOpen} onClose={() => setAddOpen(false)} title="Add to a workout">
-        <div className="card -mx-1 divide-y divide-line overflow-hidden">
+        <div className="card -mx-1 rows overflow-hidden">
           {templates
             .filter((t) => t.kind === 'strength')
             .map((t) => (

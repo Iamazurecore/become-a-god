@@ -1,64 +1,54 @@
-import { NavLink, useLocation } from 'react-router-dom';
-import { BarChart3, Dumbbell, House, LibraryBig, UserRound } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
+import { ChartNoAxesColumn, CircleUserRound, Dumbbell, House } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { cx } from './ui';
 import { Logo } from './Logo';
 
 const NAV = [
-  { to: '/', label: 'Dashboard', icon: House, end: true },
-  { to: '/workouts', label: 'Workouts', icon: Dumbbell },
-  { to: '/library', label: 'Library', icon: LibraryBig },
-  { to: '/progress', label: 'Progress', icon: BarChart3 },
-  { to: '/profile', label: 'Profile', icon: UserRound },
+  { to: '/', label: 'Today', icon: House, owns: ['', 'missions'] },
+  { to: '/workouts', label: 'Workouts', icon: Dumbbell, owns: ['workouts', 'library'] },
+  { to: '/progress', label: 'Progress', icon: ChartNoAxesColumn, owns: ['progress'] },
+  { to: '/profile', label: 'You', icon: CircleUserRound, owns: ['profile', 'rank', 'coach'] },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const loc = useLocation();
+  const section = useLocation().pathname.split('/')[1];
   return (
-    <div className="min-h-full lg:flex">
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-lime focus:px-4 focus:py-2 focus:text-lime-ink">
+    <div className="min-h-full md:flex">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-blood focus:px-4 focus:py-2">
         Skip to content
       </a>
-      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-line px-4 py-6 lg:flex">
-        <div className="flex items-center gap-3 px-3">
-          <Logo size={34} />
-          <div>
-            <div className="font-display text-[15px] uppercase">Become a God</div>
-            <div className="text-[11px] text-mute">Overcome your limits.</div>
-          </div>
+      <aside className="sticky top-0 hidden h-dvh w-56 shrink-0 flex-col overflow-y-auto border-r border-line px-3 py-6 md:flex">
+        <div className="flex items-center gap-2.5 px-3">
+          <Logo size={30} />
+          <span className="text-[17px] font-semibold">Become a God</span>
         </div>
-        <nav className="mt-10 flex flex-col gap-1" aria-label="Primary">
-          {NAV.map(({ to, label, icon: Icon, end }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={end}
-              className={({ isActive }) => cx('flex h-11 items-center gap-3 rounded-xl px-3 text-[14px] font-medium transition', isActive ? 'bg-ash-2 text-lime' : 'text-mute hover:bg-ash hover:text-bone')}
-            >
-              <Icon size={19} />
-              {label}
-            </NavLink>
-          ))}
+        <nav className="mt-8 flex flex-col gap-1" aria-label="Primary">
+          {NAV.map(({ to, label, icon: Icon, owns }) => {
+            const on = owns.includes(section);
+            return (
+              <Link key={to} to={to} aria-current={on ? 'page' : undefined} className={cx('flex h-11 items-center gap-3 rounded-xl px-3 text-[16px] transition', on ? 'bg-coal text-accent' : 'text-bone hover:bg-coal')}>
+                <Icon size={20} />
+                {label}
+              </Link>
+            );
+          })}
         </nav>
-        <div className="mt-auto px-3 text-[11px] leading-relaxed text-dim">Private & local-first. Your data never leaves this device unless you export it.</div>
       </aside>
-      <main id="main" key={loc.pathname.split('/')[1]} className="pb-nav mx-auto w-full max-w-3xl lg:px-10 lg:pt-6">
+      <main id="main" key={section} className="pb-nav mx-auto w-full min-w-0 max-w-2xl md:px-8 md:pt-4">
         {children}
       </main>
-      <nav aria-label="Primary" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ink/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
-        <div className="mx-auto flex max-w-lg items-stretch justify-around px-2">
-          {NAV.map(({ to, label, icon: Icon, end }) => (
-            <NavLink key={to} to={to} end={end} className={({ isActive }) => cx('flex h-16 flex-1 flex-col items-center justify-center gap-1 text-[10.5px] font-medium transition', isActive ? 'text-lime' : 'text-dim hover:text-bone')}>
-              {({ isActive }) => (
-                <>
-                  <span className={cx('flex h-8 w-12 items-center justify-center rounded-full transition', isActive && 'bg-lime/10')}>
-                    <Icon size={21} strokeWidth={isActive ? 2.3 : 1.8} />
-                  </span>
-                  {label}
-                </>
-              )}
-            </NavLink>
-          ))}
+      <nav aria-label="Primary" className="fixed inset-x-0 bottom-0 z-40 bg-[#161618]/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-2xl md:hidden">
+        <div className="mx-auto flex max-w-lg px-2">
+          {NAV.map(({ to, label, icon: Icon, owns }) => {
+            const on = owns.includes(section);
+            return (
+              <Link key={to} to={to} aria-current={on ? 'page' : undefined} className={cx('flex h-[58px] flex-1 flex-col items-center justify-center gap-1 text-[11px] font-medium', on ? 'text-accent' : 'text-dim')}>
+                <Icon size={24} strokeWidth={on ? 2.2 : 1.8} />
+                {label}
+              </Link>
+            );
+          })}
         </div>
       </nav>
     </div>

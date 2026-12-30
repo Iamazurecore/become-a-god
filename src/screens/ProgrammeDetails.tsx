@@ -44,13 +44,13 @@ export default function ProgrammeDetails() {
 
   return (
     <div>
-      <PageHeader back eyebrow="Active programme" title={programme.name} sub={programme.description} />
-      <div className="px-5 lg:px-0">
+      <PageHeader back title={programme.name} sub={programme.description} />
+      <div className="px-5 md:px-0">
         <Card className="mt-6">
           <div className="flex items-end justify-between">
             <div>
               <div className="eyebrow">Phase {phase.phase}</div>
-              <div className="font-display mt-1 text-[24px] uppercase">{phaseName(phase.phase)}</div>
+              <div className="font-display mt-1 text-[24px]">{phaseName(phase.phase)}</div>
             </div>
             <div className="text-right text-[13px] text-mute">
               Week {phase.week} of {phase.weeks}
@@ -72,14 +72,14 @@ export default function ProgrammeDetails() {
         </Card>
 
         <Section title="Weekly schedule" action={<span className="text-[12px] text-dim">Tap a day to change</span>}>
-          <div className="card divide-y divide-line overflow-hidden">
+          <div className="card rows overflow-hidden">
             {programme.schedule.map((tid, i) => {
               const t = tid ? tmap.get(tid) : undefined;
               return (
                 <button key={i} onClick={() => setEditDay(i)} className="flex w-full items-center gap-4 px-4 py-3.5 text-left transition hover:bg-ash">
                   <div className="w-24 text-[13px] font-semibold text-mute">{WEEKDAYS[i]}</div>
                   <div className="min-w-0 flex-1">
-                    <div className={cx('truncate text-[14px] font-medium', !t && 'text-dim')}>{t?.name ?? 'Rest'}</div>
+                    <div className={cx('truncate text-[16px]', !t && 'text-dim')}>{t?.name ?? 'Rest'}</div>
                     {t && <div className="text-[12px] text-dim">{programme.optional.includes(i) ? 'Optional' : 'Required'} · ~{estimateMinutes(t)} min</div>}
                   </div>
                 </button>
@@ -93,7 +93,7 @@ export default function ProgrammeDetails() {
             <ul className="space-y-3">
               {programme.progressionRules.map((r) => (
                 <li key={r} className="flex gap-3 text-[14px] leading-relaxed">
-                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-lime" />
+                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-blood" />
                   {r}
                 </li>
               ))}
@@ -102,12 +102,12 @@ export default function ProgrammeDetails() {
         </Section>
 
         <Section title="Sessions">
-          <div className="card divide-y divide-line overflow-hidden">
+          <div className="card rows overflow-hidden">
             {templates
               .filter((t) => programme.schedule.includes(t.id))
               .map((t) => (
                 <Link key={t.id} to={`/workouts/t/${t.id}`} className="flex items-center justify-between px-4 py-3.5 hover:bg-ash">
-                  <span className="text-[14px] font-medium">{t.name}</span>
+                  <span className="text-[16px]">{t.name}</span>
                   <span className="text-[12px] text-mute">{t.items.length || t.warmup.length} exercises</span>
                 </Link>
               ))}
@@ -123,13 +123,13 @@ export default function ProgrammeDetails() {
       <Sheet open={editDay !== null} onClose={() => setEditDay(null)} title={editDay !== null ? WEEKDAYS[editDay] : ''}>
         {editDay !== null && (
           <>
-            <div className="card -mx-1 divide-y divide-line overflow-hidden">
-              <button onClick={() => { void setDay(editDay, null); setEditDay(null); }} className={cx('flex w-full px-4 py-3.5 text-left hover:bg-ash', !programme.schedule[editDay] && 'text-lime')}>
+            <div className="card -mx-1 rows overflow-hidden">
+              <button onClick={() => { void setDay(editDay, null); setEditDay(null); }} className={cx('flex w-full px-4 py-3.5 text-left hover:bg-ash', !programme.schedule[editDay] && 'text-accent')}>
                 Rest day
               </button>
               {templates.map((t) => (
-                <button key={t.id} onClick={() => { void setDay(editDay, t.id, programme.optional.includes(editDay)); setEditDay(null); }} className={cx('flex w-full flex-col px-4 py-3.5 text-left hover:bg-ash', programme.schedule[editDay] === t.id && 'text-lime')}>
-                  <span className="text-[14px] font-medium">{t.name}</span>
+                <button key={t.id} onClick={() => { void setDay(editDay, t.id, programme.optional.includes(editDay)); setEditDay(null); }} className={cx('flex w-full flex-col px-4 py-3.5 text-left hover:bg-ash', programme.schedule[editDay] === t.id && 'text-accent')}>
+                  <span className="text-[16px]">{t.name}</span>
                   <span className="text-[12px] text-mute">{t.custom ? 'My routine' : t.focus}</span>
                 </button>
               ))}

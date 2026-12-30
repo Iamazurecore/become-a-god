@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, SlidersHorizontal, X } from 'lucide-react';
-import { CATEGORY_LABEL, EQUIPMENT_LABEL, EXERCISES, LEVEL_LABEL, MUSCLE_GROUP, inCategory } from '@/data/exercises';
+import { CATEGORY_LABEL, EXERCISES, LEVEL_LABEL, MUSCLE_GROUP, inCategory } from '@/data/exercises';
 import type { Category, Equipment, Level, MuscleGroup } from '@/domain/types';
 import { useProfile } from '@/hooks/useData';
 import { ExerciseFigure } from '@/components/ExerciseFigure';
@@ -45,25 +45,25 @@ export function Library() {
 
   return (
     <div>
-      <PageHeader eyebrow={`${EXERCISES.length} exercises`} title="Exercise library" />
-      <div className="sticky top-0 z-20 -mt-1 bg-ink/90 px-5 pb-3 pt-4 backdrop-blur-xl lg:px-0">
+      <PageHeader back="/workouts" title="Exercises" />
+      <div className="sticky top-0 z-20 -mt-1 bg-ink/95 px-5 pb-3 pt-4 backdrop-blur-xl md:px-0">
         <div className="flex gap-2">
           <label className="relative flex-1">
             <span className="sr-only">Search exercises</span>
             <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-dim" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search push-ups, glutes, plank…" className="h-12 w-full rounded-full border border-line bg-ash pl-11 pr-10 outline-none focus:border-lime" type="search" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" className="h-12 w-full rounded-full border border-transparent bg-coal pl-11 pr-10 outline-none focus:border-accent" type="search" />
             {q && (
               <button aria-label="Clear search" onClick={() => setQ('')} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-mute">
                 <X size={16} />
               </button>
             )}
           </label>
-          <button onClick={() => setOpen(true)} aria-label="Filters" className={cx('relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full border transition', activeFilters ? 'border-lime text-lime' : 'border-line text-bone')}>
+          <button onClick={() => setOpen(true)} aria-label="Filters" className={cx('relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition', activeFilters ? 'bg-coal text-accent' : 'bg-coal text-bone')}>
             <SlidersHorizontal size={18} />
-            {activeFilters > 0 && <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-lime text-[11px] font-bold text-lime-ink">{activeFilters}</span>}
+            {activeFilters > 0 && <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-blood text-[11px] font-bold text-accent-ink">{activeFilters}</span>}
           </button>
         </div>
-        <div className="no-scrollbar -mx-5 mt-3 flex gap-2 overflow-x-auto px-5 lg:mx-0 lg:px-0">
+        <div className="no-scrollbar -mx-5 mt-3 flex gap-2 overflow-x-auto px-5 md:mx-0 md:px-0">
           {CATS.map((c) => (
             <Chip key={c} active={cat === c} onClick={() => setCat(c)}>
               {c === 'all' ? 'All' : CATEGORY_LABEL[c]}
@@ -72,20 +72,18 @@ export function Library() {
         </div>
       </div>
 
-      <div className="px-5 lg:px-0">
+      <div className="px-5 md:px-0">
         <div className="mb-3 mt-2 text-[12px] text-dim">{list.length} result{list.length === 1 ? '' : 's'}</div>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {list.map((e) => (
-            <Link key={e.id} to={`/library/${e.id}`} className="card-ash flex items-center gap-4 p-3 pr-4 transition hover:border-line-2 active:scale-[0.99]">
-              <div className="h-[68px] w-[84px] shrink-0 overflow-hidden rounded-xl bg-coal">
+            <Link key={e.id} to={`/library/${e.id}`} className="card-ash flex items-center gap-4 p-3 pr-4 transition active:opacity-70 active:scale-[0.99]">
+              <div className="h-[68px] w-[84px] shrink-0 overflow-hidden rounded-xl">
                 <ExerciseFigure exercise={e} playing={false} label={false} />
               </div>
               <div className="min-w-0 flex-1">
-                <div className="truncate text-[15px] font-semibold">{e.name}</div>
-                <div className="mt-0.5 truncate text-[12px] text-mute">{CATEGORY_LABEL[e.category]}</div>
+                <div className="truncate text-[17px]">{e.name}</div>
                 <div className="mt-1.5 flex items-center gap-2">
-                  <span className={cx('text-[11px] font-semibold uppercase tracking-[0.08em]', e.level === 'beginner' ? 'text-lime' : e.level === 'intermediate' ? 'text-warn' : 'text-danger')}>{LEVEL_LABEL[e.level]}</span>
-                  {e.equipment.some((x) => x !== 'none') && <span className="truncate text-[11px] text-dim">· {e.equipment.filter((x) => x !== 'none').map((x) => EQUIPMENT_LABEL[x]).join(', ')}</span>}
+                  <span className="text-[13px] text-mute">{LEVEL_LABEL[e.level]}</span>
                 </div>
               </div>
             </Link>
@@ -138,7 +136,7 @@ export function Library() {
             </Chip>
           ))}
         </div>
-        <div className="mt-4 divide-y divide-line">
+        <div className="mt-4 rows">
           <Toggle checked={mine} onChange={setMine} label="Only my equipment" description="Hide exercises needing equipment you don’t have." />
           <Toggle checked={noEquip} onChange={setNoEquip} label="No equipment at all" />
           <Toggle checked={lowImpact} onChange={setLowImpact} label="Low impact only" description="Hide jumping exercises." />

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { ChevronLeft, ChevronRight, Info, MoreHorizontal, Pause, Play, SkipForward, Undo2, X } from 'lucide-react';
+import { ChevronDown, ChevronLeft, Info, MoreHorizontal, Pause, Play, SkipForward, Undo2 } from 'lucide-react';
 import { db } from '@/db/db';
 import { EXERCISE_MAP, formatTarget } from '@/data/exercises';
 import type { Exercise, SetLog } from '@/domain/types';
@@ -91,7 +91,8 @@ export function Player() {
     }
     const restored: PState = session.resume ? { ...initial(), ...JSON.parse(session.resume) } : initial();
     // time away from the app (e.g. phone locked) is counted, capped at 10 minutes
-    const away = Math.min(Date.now() - restored.lastTick, 10 * 60 * 1000);
+    // (lastTick 0 means the player was left on purpose, which pauses the workout)
+    const away = restored.lastTick === 0 ? 0 : Math.min(Date.now() - restored.lastTick, 10 * 60 * 1000);
     setSt({ ...restored, activeMs: restored.activeMs + (restored.paused ? 0 : Math.max(0, away)), lastTick: Date.now() });
   }, [session, st, nav, id]);
 
@@ -132,6 +133,20 @@ export function Player() {
       void lock?.release().catch(() => {});
     };
   }, [prefs.keepAwake]);
+
+  // ---- leaving keeps the workout: pause it and save, however the screen is left (button, tab or back swipe) ----
+  const latest = useRef<PState | null>(null);
+  latest.current = st;
+  useEffect(
+    () => () => {
+      const s = latest.current;
+      if (!s) return;
+      const running = !s.paused && s.endsAt !== null;
+      const saved: PState = { ...s, paused: s.paused || running, remaining: running ? Math.max(0, s.endsAt! - Date.now()) : s.remaining, lastTick: 0 };
+      void db.sessions.where('id').equals(id).and((x) => x.status === 'in-progress').modify({ resume: JSON.stringify(saved) });
+    },
+    [id],
+  );
 
   const step = st ? steps[st.idx] : undefined;
   const ex = step ? EXERCISE_MAP[step.exerciseId] : undefined;
@@ -300,7 +315,7 @@ export function Player() {
     if (timed) return st.phase === 'work' || st.paused ? formatClock(remainingMs / 1000) : formatClock(stepSeconds(step));
     return step.kind === 'set' ? (step.target[0] === step.target[1] ? String(step.target[0]) : `${step.target[0]}–${step.target[1]}`) : '';
   })();
-  const bigUnit = st.phase === 'rest' ? 'Rest' : timed ? (step.kind === 'set' ? `Hold · target ${formatTarget(ex, step.target)}` : 'Time') : `Reps${ex.perSide ? ' / side' : ''}`;
+  const bigUnit = st.phase === 'rest' ? 'Rest' : timed ? (step.kind === 'set' ? `Hold, target ${formatTarget(ex, step.target)}` : 'Time') : `Reps${ex.perSide ? ' / side' : ''}`;
 
   return (
     <div className="relative flex h-dvh flex-col overflow-hidden bg-ink">
@@ -313,21 +328,20 @@ export function Player() {
             const done = idxs.filter(([, i]) => i < st.idx || (i === st.idx && st.phase === 'rest')).length;
             return (
               <div key={sec} className="h-1 overflow-hidden rounded-full bg-ash-3" style={{ flex: sec === 'main' ? 3 : 1 }}>
-                <div className="h-full rounded-full bg-lime transition-[width] duration-500" style={{ width: `${(done / idxs.length) * 100}%` }} />
+                <div className="h-full rounded-full bg-blood transition-[width] duration-500" style={{ width: `${(done / idxs.length) * 100}%` }} />
               </div>
             );
           })}
         </div>
         <div className="mt-3 flex items-center justify-between gap-3">
-          <IconButton label="End workout" onClick={() => setFinishOpen(true)} className="h-10 w-10">
-            <X size={18} />
+          <IconButton label="Leave and keep workout paused" onClick={() => nav('/', { replace: true })}>
+            <ChevronDown size={24} />
           </IconButton>
           <div className="min-w-0 text-center">
-            <div className="eyebrow truncate">{plan.name}</div>
-            <div className="num text-[13px] text-mute">{formatDuration(st.activeMs)}</div>
+            <div className="num text-[17px] font-semibold">{formatDuration(st.activeMs)}</div>
           </div>
-          <IconButton label="More options" onClick={() => setMenuOpen(true)} className="h-10 w-10">
-            <MoreHorizontal size={18} />
+          <IconButton label="More options" onClick={() => setMenuOpen(true)}>
+            <MoreHorizontal size={22} />
           </IconButton>
         </div>
       </div>
@@ -337,13 +351,12 @@ export function Player() {
       )}
 
       {/* demonstration */}
-      <button onClick={() => setHowOpen(true)} className="relative mx-4 mt-3 min-h-0 flex-1 overflow-hidden rounded-[28px] border border-line bg-coal" aria-label={`How to perform ${ex.name}`}>
-        <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(70% 60% at 30% 20%, rgba(200,255,46,.10), transparent 70%)' }} />
+      <button onClick={() => setHowOpen(true)} className="relative mx-4 mt-3 min-h-0 flex-1 overflow-hidden rounded-[28px] bg-coal" aria-label={`How to perform ${ex.name}`}>
         <div className="absolute inset-x-6 bottom-4 top-6">
           <ExerciseFigure exercise={ex} playing={!st.paused} />
         </div>
         <div className="absolute left-4 top-4 flex items-center gap-2">
-          <span className="rounded-full bg-black/50 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-lime backdrop-blur">{sectionLabel}</span>
+          <span className="rounded-full bg-black/50 px-3 py-1.5 text-[14px] font-medium text-bone">{sectionLabel}</span>
         </div>
         <span className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-black/50 text-mute backdrop-blur">
           <Info size={16} />
@@ -354,22 +367,14 @@ export function Player() {
       <div className="px-5 pt-4">
         <div className="flex items-end justify-between gap-4">
           <div className="min-w-0">
-            <div className={cx('font-display num leading-[0.82]', st.phase === 'rest' ? 'text-bone' : 'text-lime', bigValue.length > 5 ? 'text-[68px]' : 'text-[92px]')} aria-live="polite">
+            <div className={cx('font-display num leading-[0.82]', 'text-bone', bigValue.length > 5 ? 'text-[60px]' : 'text-[80px]')} aria-live="polite">
               {bigValue}
             </div>
             <div className="eyebrow mt-2">{bigUnit}</div>
           </div>
-          {step.kind === 'set' && !timed && (
-            <div className="pb-2 text-right">
-              <div className="num text-[13px] text-mute">
-                {setsDone}/{step.sets} sets
-              </div>
-              {step.tempo && <div className="text-[12px] text-dim">Tempo {step.tempo}</div>}
-            </div>
-          )}
         </div>
-        <h1 className="font-display mt-4 truncate text-[26px] uppercase">{st.phase === 'rest' ? `Next · ${nextEx?.name ?? 'Finish'}` : ex.name}</h1>
-        <p className="mt-1 line-clamp-2 min-h-[2.6em] text-[14px] leading-snug text-mute">
+        <h1 className="font-display mt-4 truncate text-[24px]">{st.phase === 'rest' ? `Next: ${nextEx?.name ?? 'Finish'}` : ex.name}</h1>
+        <p className="mt-1 line-clamp-2 min-h-[2.6em] text-[16px] leading-snug text-mute">
           {st.phase === 'rest'
             ? nextStep?.kind === 'set'
               ? `Set ${nextStep.set} of ${nextStep.sets} · ${formatTarget(nextEx!, nextStep.target)}`
@@ -434,12 +439,6 @@ export function Player() {
             <SkipForward size={20} />
           </IconButton>
         </div>
-        {nextEx && st.phase !== 'rest' && (
-          <div className="mt-3 flex items-center justify-center gap-1 text-[12px] text-dim">
-            Next: <span className="text-mute">{nextEx.name}</span>
-            <ChevronRight size={12} />
-          </div>
-        )}
       </div>
 
       {/* rest overlay ring */}
@@ -504,7 +503,7 @@ export function Player() {
         <ol className="space-y-3">
           {ex.steps.map((s, i) => (
             <li key={i} className="flex gap-3">
-              <span className="num flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ash-2 text-[12px] text-lime">{i + 1}</span>
+              <span className="num flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ash-2 text-[12px] text-accent">{i + 1}</span>
               <div>
                 <div className="text-[14px] font-semibold">{s.t}</div>
                 <div className="text-[14px] leading-relaxed text-mute">{s.d}</div>
@@ -610,7 +609,7 @@ function FinishSheet({ open, onClose, completed, planned, mobility, timedDone, b
           <div className="text-[12px] text-mute">{mobility ? 'Movements completed' : `of ${planned} sets logged`}</div>
         </div>
         <div className="card-ash p-4">
-          <div className={cx('font-display text-[18px] uppercase', enough ? 'text-lime' : 'text-warn')}>{enough ? 'Complete' : 'Partial'}</div>
+          <div className={cx('font-display text-[18px]', enough ? 'text-accent' : 'text-warn')}>{enough ? 'Complete' : 'Partial'}</div>
           <div className="text-[12px] text-mute">{enough ? 'Counts as a completed workout' : 'Under 60% — logged as partial'}</div>
         </div>
       </div>

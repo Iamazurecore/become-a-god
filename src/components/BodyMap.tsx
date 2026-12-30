@@ -57,7 +57,7 @@ const BASE = (
 function fillFor(v: number | undefined) {
   if (!v) return { fill: '#262626', stroke: '#2f2f2f' };
   const a = 0.25 + 0.75 * Math.min(1, v);
-  return { fill: `rgba(200,255,46,${a.toFixed(2)})`, stroke: `rgba(200,255,46,${Math.min(1, a + 0.2).toFixed(2)})` };
+  return { fill: `rgba(225,20,32,${a.toFixed(2)})`, stroke: `rgba(225,20,32,${Math.min(1, a + 0.2).toFixed(2)})` };
 }
 
 export function BodyMap({

@@ -45,12 +45,12 @@ function Picker({ open, onClose, onPick, initialCategory }: { open: boolean; onC
       </div>
       <div className="mt-3 space-y-1.5">
         {list.map((e) => (
-          <button key={e.id} onClick={() => onPick(e.id)} className="card-ash flex w-full items-center gap-3 p-2 pr-4 text-left hover:border-line-2">
+          <button key={e.id} onClick={() => onPick(e.id)} className="card-ash flex w-full items-center gap-3 p-2 pr-4 text-left active:opacity-70">
             <div className="h-11 w-14 shrink-0 overflow-hidden rounded-lg bg-coal">
               <ExerciseFigure exercise={e} playing={false} label={false} />
             </div>
             <div className="min-w-0 flex-1">
-              <div className="truncate text-[14px] font-medium">{e.name}</div>
+              <div className="truncate text-[16px]">{e.name}</div>
               <div className="text-[12px] text-mute capitalize">{e.level}</div>
             </div>
             <Plus size={16} className="text-dim" />
@@ -134,7 +134,7 @@ export default function RoutineEditor() {
         await db.progression.put({ exerciseId: it.exerciseId, target: it.target, sets: it.sets, suggestion: st?.suggestion, updatedAt: Date.now() });
       }
     }
-    toast('Saved.', 'lime');
+    toast('Saved.', 'accent');
     nav(`/workouts/t/${next.id}`, { replace: true });
   };
 
@@ -151,7 +151,7 @@ export default function RoutineEditor() {
   return (
     <div>
       <PageHeader back title={id === 'new' ? 'New routine' : 'Edit workout'} right={<Button size="sm" onClick={save}>Save</Button>} />
-      <div className="px-5 lg:px-0">
+      <div className="px-5 md:px-0">
         <div className="mt-6 grid gap-3">
           <Field label="Name">
             <input className={inputCls} value={t.name} onChange={(e) => update({ name: e.target.value })} />
@@ -184,7 +184,7 @@ export default function RoutineEditor() {
           </Section>
         )}
 
-        <Section title="Exercises" action={<button className="text-[13px] text-lime" onClick={() => setPick({ mode: 'add' })}>Add</button>}>
+        <Section title="Exercises" action={<button className="text-[13px] text-accent" onClick={() => setPick({ mode: 'add' })}>Add</button>}>
           <div className="space-y-2">
             {t.items.map((it, i) => {
               const e = EXERCISE_MAP[it.exerciseId];
@@ -223,7 +223,7 @@ export default function RoutineEditor() {
           </div>
         </Section>
 
-        <Section title="Warm-up & cool-down" action={<button className="flex items-center gap-1 text-[13px] text-lime" onClick={regenerateWarmup}><RefreshCw size={13} /> Match to workout</button>}>
+        <Section title="Warm-up & cool-down" action={<button className="flex items-center gap-1 text-[13px] text-accent" onClick={regenerateWarmup}><RefreshCw size={13} /> Match to workout</button>}>
           <div className="card p-4 text-[13px] text-mute">
             {t.warmup.length ? `${t.warmup.length} warm-up movements (${Math.round(t.warmup.reduce((a, w) => a + w.seconds, 0) / 60)} min)` : 'A warm-up will be generated on save.'}
             {' · '}

@@ -50,7 +50,7 @@ function Thumb({ p, onClick }: { p: ProgressPhoto; onClick: () => void }) {
   return (
     <button onClick={onClick} className="relative aspect-[3/4] overflow-hidden rounded-2xl border border-line bg-ash">
       {url && <img src={url} alt={`${p.view} view, ${formatDay(p.date)}`} className="h-full w-full object-cover" />}
-      <span className="absolute bottom-2 left-2 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.1em] backdrop-blur">{p.view}</span>
+      <span className="absolute bottom-2 left-2 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-semibold backdrop-blur">{p.view}</span>
     </button>
   );
 }
@@ -88,7 +88,7 @@ export default function Photos() {
     try {
       const { blob, width, height } = await processImage(f);
       await db.photos.add({ date, view, blob, width, height });
-      toast('Photo saved privately on this device.', 'lime');
+      toast('Photo saved privately on this device.', 'accent');
     } catch (e) {
       toast(`Could not save photo: ${(e as Error).message}`, 'danger');
     } finally {
@@ -99,10 +99,10 @@ export default function Photos() {
 
   return (
     <div>
-      <PageHeader back eyebrow="Progress" title="Progress photos" />
-      <div className="px-5 lg:px-0">
+      <PageHeader back title="Progress photos" />
+      <div className="px-5 md:px-0">
         <div className="mt-4 flex items-start gap-3 rounded-2xl border border-line bg-coal p-4 text-[13px] leading-relaxed text-mute">
-          <Lock size={16} className="mt-0.5 shrink-0 text-lime" />
+          <Lock size={16} className="mt-0.5 shrink-0 text-accent" />
           Photos are stored only in this app’s private storage on this device, resized and stripped of location metadata. They are never uploaded. They are excluded from backups unless you choose to include them.
         </div>
 
