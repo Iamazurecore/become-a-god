@@ -22,7 +22,7 @@ export const Button = forwardRef<HTMLButtonElement, BtnProps>(function Button({ 
       {...rest}
       className={cx(
         'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold transition-[transform,background,opacity] duration-150 active:scale-[0.97] disabled:opacity-40 disabled:pointer-events-none select-none',
-        size === 'sm' && 'h-9 px-4 text-[15px]',
+        size === 'sm' && 'h-11 px-5 text-[15px]',
         size === 'md' && 'h-12 px-6 text-[17px]',
         size === 'lg' && 'h-[52px] px-6 text-[17px]',
         variant === 'primary' && 'bg-blood text-accent-ink hover:bg-accent-2',
@@ -68,7 +68,7 @@ export function Chip({ active, children, onClick, className }: { active?: boolea
       onClick={onClick}
       aria-pressed={onClick ? !!active : undefined}
       className={cx(
-        'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 h-9 text-[13px] font-medium transition whitespace-nowrap',
+        'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-4 h-11 text-[15px] font-medium transition whitespace-nowrap',
         active ? 'border-transparent bg-bone text-ink' : 'border-transparent bg-coal text-bone',
         className,
       )}
@@ -82,7 +82,7 @@ export function Tag({ children, tone = 'default' }: { children: ReactNode; tone?
   return (
     <span
       className={cx(
-        'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-medium',
+        'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[13px] font-medium',
         tone === 'default' && 'bg-ash-2 text-mute',
         tone === 'accent' && 'bg-accent/12 text-accent',
         tone === 'warn' && 'bg-warn/12 text-warn',
@@ -99,8 +99,8 @@ export function Stat({ label, value, sub, accent }: { label: string; value: Reac
   return (
     <div className="min-w-0">
       <div className={cx('font-display num text-[28px] leading-none', accent && 'text-accent')}>{value}</div>
-      <div className="mt-2 text-[12px] leading-tight text-mute">{label}</div>
-      {sub && <div className="mt-0.5 text-[11px] text-dim">{sub}</div>}
+      <div className="mt-2 text-[13px] leading-tight text-mute">{label}</div>
+      {sub && <div className="mt-0.5 text-[13px] text-dim">{sub}</div>}
     </div>
   );
 }
@@ -133,7 +133,7 @@ export function Ring({ value, size = 64, stroke = 6, children, tone = '#ff3b3f' 
 export function PageHeader({ title, back, right, sub }: { title: ReactNode; back?: boolean | string; right?: ReactNode; sub?: ReactNode }) {
   const nav = useNavigate();
   return (
-    <header className="pt-safe px-5 md:px-0">
+    <header className="pt-safe px-5 tab:px-0">
       {back && (
         <div className="flex min-h-12 items-center justify-between gap-3 pt-1">
           <IconButton label="Back" onClick={() => (typeof back === 'string' ? nav(back) : nav(-1))} className="-ml-1">
@@ -158,8 +158,8 @@ export function NavList({ items, className }: { items: { to: string; title: Reac
       {items.map((i) => (
         <Link key={i.to} to={i.to} className="flex min-h-[54px] items-center gap-3 px-5 py-3 transition active:bg-ash">
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-[17px]">{i.title}</span>
-            {i.sub && <span className="block truncate text-[14px] text-mute">{i.sub}</span>}
+            <span className="block text-[17px]">{i.title}</span>
+            {i.sub && <span className="block text-[14px] text-mute">{i.sub}</span>}
           </span>
           {i.value !== undefined && <span className="num shrink-0 text-[17px] text-mute">{i.value}</span>}
           <ChevronRight size={18} className="shrink-0 text-dim" aria-hidden />
@@ -205,18 +205,18 @@ export function Sheet({ open, onClose, title, children, footer, dismissible = tr
   if (!open) return null;
   return createPortal(
     <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-labelledby={title ? id : undefined}>
-      <div className="absolute inset-0 bg-black/70 backdrop-blur-sm animate-[fadeIn_.2s_ease-out]" onClick={dismissible ? onClose : undefined} />
+      <div className="absolute inset-0 bg-black/75 animate-[fadeIn_.2s_ease-out]" onClick={dismissible ? onClose : undefined} />
       <div
         ref={ref}
         className="relative max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-[28px] bg-coal pb-safe sm:rounded-[28px] animate-[sheetIn_.32s_cubic-bezier(.16,1,.3,1)]"
       >
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 bg-coal/95 px-5 pb-3 pt-4 backdrop-blur">
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 bg-coal px-5 pb-3 pt-4">
           <div className="mx-auto h-1 w-10 rounded-full bg-line-2 sm:hidden absolute left-1/2 top-2 -translate-x-1/2" />
           <h2 id={id} className="font-display pt-2 text-[20px]">
             {title}
           </h2>
           {dismissible && (
-            <IconButton label="Close" onClick={onClose} className="h-9 w-9">
+            <IconButton label="Close" onClick={onClose}>
               <X size={18} />
             </IconButton>
           )}
@@ -271,7 +271,7 @@ export function Toggle({ checked, onChange, label, description }: { checked: boo
         role="switch"
         aria-checked={checked}
         onClick={() => onChange(!checked)}
-        className={cx('relative h-[31px] w-[51px] shrink-0 rounded-full transition-colors', checked ? 'bg-blood' : 'bg-ash-3')}
+        className={cx('relative h-[31px] w-[51px] after:absolute after:-inset-2 after:content-[""] shrink-0 rounded-full transition-colors', checked ? 'bg-blood' : 'bg-ash-3')}
       >
         <span className={cx('absolute left-0 top-[2px] h-[27px] w-[27px] rounded-full bg-white shadow transition-transform', checked ? 'translate-x-[22px]' : 'translate-x-[2px]')} />
       </button>
@@ -288,7 +288,7 @@ export function Segmented<T extends string | number>({ value, onChange, options,
           role="radio"
           aria-checked={o.value === value}
           onClick={() => onChange(o.value)}
-          className={cx('h-9 flex-1 rounded-[9px] px-2 text-[16px] transition', o.value === value ? 'bg-[#636366] text-bone shadow-sm' : 'text-bone/80')}
+          className={cx('h-[38px] flex-1 rounded-[9px] px-2 text-[16px] transition', o.value === value ? 'bg-[#636366] text-bone shadow-sm' : 'text-bone/80')}
         >
           {o.label}
         </button>
@@ -333,8 +333,8 @@ export function ListRow({ title, sub, right, onClick, left }: { title: ReactNode
     <Tag onClick={onClick} className={cx('flex w-full items-center gap-4 px-4 py-3.5 text-left', onClick && 'transition hover:bg-ash active:bg-ash-2')}>
       {left}
       <div className="min-w-0 flex-1">
-        <div className="truncate text-[17px]">{title}</div>
-        {sub && <div className="mt-0.5 truncate text-[13px] text-mute">{sub}</div>}
+        <div className="text-[17px]">{title}</div>
+        {sub && <div className="mt-0.5 text-[13px] text-mute">{sub}</div>}
       </div>
       {right}
     </Tag>
@@ -346,7 +346,7 @@ export function Field({ label, children, hint }: { label: string; children: Reac
     <label className="block">
       <span className="eyebrow">{label}</span>
       <div className="mt-2">{children}</div>
-      {hint && <span className="mt-1.5 block text-[12px] text-dim">{hint}</span>}
+      {hint && <span className="mt-1.5 block text-[13px] text-dim">{hint}</span>}
     </label>
   );
 }

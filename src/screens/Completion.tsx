@@ -56,7 +56,7 @@ export function Completion() {
   if (session === undefined) return null;
   if (!session || !summary) {
     return (
-      <div className="flex h-dvh flex-col items-center justify-center gap-4 bg-ink px-6 text-center">
+      <div className="flex h-(--app-h) flex-col items-center justify-center gap-4 bg-ink px-6 text-center">
         <p className="text-mute">This workout has no completion summary.</p>
         <Button onClick={() => nav('/', { replace: true })}>Back to Today</Button>
       </div>
@@ -74,7 +74,7 @@ export function Completion() {
   const row = 'flex items-start justify-between gap-4 px-5 py-3 text-[17px]';
 
   return (
-    <div ref={root} className="mx-auto flex min-h-dvh max-w-lg flex-col px-5 pb-safe pt-safe">
+    <div ref={root} className="mx-auto flex min-h-(--app-h) max-w-lg flex-col px-5 pb-safe pt-safe">
       <div key={page} className="flex flex-1 flex-col justify-center py-10">
         {page === 'summary' && (
           <div className="text-center">

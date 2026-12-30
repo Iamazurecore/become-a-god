@@ -1,6 +1,15 @@
 @import 'tailwindcss';
 
 /*
+ * Layout bands, by window and never by device. Height is part of each so a phone on its side stays a phone.
+ * tab: side rail. two: two panes. side: full sidebar. short: landscape phone.
+ */
+@custom-variant tab (@media (min-width: 600px) and (min-height: 480px));
+@custom-variant two (@media (min-width: 840px) and (min-height: 480px));
+@custom-variant side (@media (min-width: 1200px) and (min-height: 480px));
+@custom-variant short (@media (max-height: 479px) and (min-width: 560px));
+
+/*
  * iOS dark-mode foundations: true black, elevated greys, system font, one red.
  * `accent` is the readable red for text, icons and charts; `blood` is the deeper fill that white text sits on.
  */
@@ -27,10 +36,23 @@
 }
 
 @layer base {
+  /*
+   * iOS 26 starts an installed app one status bar short whenever the page is no taller than that short
+   * viewport (WebKit 301108), leaving fixed bars floating above the bottom edge. Making the document
+   * screen-tall gives the app the full height. The lvh cap makes this a no-op everywhere else.
+   */
+  :root {
+    --app-h: 100dvh;
+  }
+  @media (display-mode: standalone) {
+    :root {
+      --app-h: min(100lvh, calc(100dvh + env(safe-area-inset-top, 0px)));
+    }
+  }
   html,
   body,
   #root {
-    height: 100%;
+    min-height: var(--app-h);
   }
   html {
     background: var(--color-ink);
@@ -120,9 +142,24 @@
   .pb-nav {
     padding-bottom: calc(84px + env(safe-area-inset-bottom));
   }
-  @media (min-width: 768px) {
+  @media (min-width: 600px) and (min-height: 480px) {
     .pb-nav {
       padding-bottom: 48px;
+    }
+  }
+  /* Two panes side by side when the window has room; one column otherwise */
+  .panes > * {
+    min-width: 0;
+  }
+  @media (min-width: 840px) and (min-height: 480px) {
+    .panes {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+    main:has(.panes) {
+      max-width: 1040px !important;
     }
   }
   .no-scrollbar::-webkit-scrollbar {

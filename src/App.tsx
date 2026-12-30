@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, requestPersistence } from '@/db/db';
@@ -22,23 +22,30 @@ import { Completion } from '@/screens/Completion';
 import { Profile, SettingsScreen } from '@/screens/Profile';
 import { Splash } from '@/components/Splash';
 
-const ProgrammeDetails = lazy(() => import('@/screens/ProgrammeDetails'));
-const RoutineEditor = lazy(() => import('@/screens/RoutineEditor'));
-const ProgressHome = lazy(() => import('@/screens/ProgressHome'));
-const Totals = lazy(() => import('@/screens/Totals'));
-const AllWorkouts = lazy(() => import('@/screens/AllWorkouts'));
-const Measurements = lazy(() => import('@/screens/Measurements'));
-const Photos = lazy(() => import('@/screens/Photos'));
-const Records = lazy(() => import('@/screens/Records'));
-const History = lazy(() => import('@/screens/History'));
-const SessionDetail = lazy(() => import('@/screens/SessionDetail'));
-const RankProfile = lazy(() => import('@/screens/RankProfile'));
-const Missions = lazy(() => import('@/screens/Missions'));
-const Coach = lazy(() => import('@/screens/Coach'));
-const Install = lazy(() => import('@/screens/Install'));
-const Backup = lazy(() => import('@/screens/Backup'));
-const References = lazy(() => import('@/screens/References'));
-const NotificationSettings = lazy(() => import('@/screens/NotificationSettings'));
+/** Screens load on demand, then all of them are fetched quietly after launch so tabs open instantly. */
+const loaders: (() => Promise<unknown>)[] = [];
+function screen<T extends ComponentType>(load: () => Promise<{ default: T }>) {
+  loaders.push(load);
+  return lazy(load);
+}
+
+const ProgrammeDetails = screen(() => import('@/screens/ProgrammeDetails'));
+const RoutineEditor = screen(() => import('@/screens/RoutineEditor'));
+const ProgressHome = screen(() => import('@/screens/ProgressHome'));
+const Totals = screen(() => import('@/screens/Totals'));
+const AllWorkouts = screen(() => import('@/screens/AllWorkouts'));
+const Measurements = screen(() => import('@/screens/Measurements'));
+const Photos = screen(() => import('@/screens/Photos'));
+const Records = screen(() => import('@/screens/Records'));
+const History = screen(() => import('@/screens/History'));
+const SessionDetail = screen(() => import('@/screens/SessionDetail'));
+const RankProfile = screen(() => import('@/screens/RankProfile'));
+const Missions = screen(() => import('@/screens/Missions'));
+const Coach = screen(() => import('@/screens/Coach'));
+const Install = screen(() => import('@/screens/Install'));
+const Backup = screen(() => import('@/screens/Backup'));
+const References = screen(() => import('@/screens/References'));
+const NotificationSettings = screen(() => import('@/screens/NotificationSettings'));
 
 function useServiceWorker() {
   const toast = useToast();
@@ -116,6 +123,8 @@ function Gate() {
   useEffect(() => {
     void ensurePrefs().then(() => setBooted(true));
     void requestPersistence();
+    const t = setTimeout(() => loaders.forEach((l) => void l().catch(() => {})), 1200);
+    return () => clearTimeout(t);
   }, []);
 
   if (!booted || prefsRow === undefined) return <Splash />;
@@ -124,7 +133,11 @@ function Gate() {
   if (!introSeen && loc.pathname !== '/intro') return <Navigate to="/intro" replace />;
   if (introSeen && !onboarded && !loc.pathname.startsWith('/onboarding') && loc.pathname !== '/intro') return <Navigate to="/onboarding" replace />;
 
-  const shell = (el: React.ReactNode) => <AppShell>{el}</AppShell>;
+  const shell = (el: React.ReactNode) => (
+    <AppShell>
+      <Suspense fallback={null}>{el}</Suspense>
+    </AppShell>
+  );
   return (
     <>
       <Background />

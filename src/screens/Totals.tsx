@@ -20,7 +20,7 @@ export default function Totals() {
   return (
     <div>
       <PageHeader back title="Streak and totals" />
-      <div className="px-5 md:px-0">
+      <div className="px-5 tab:px-0">
         <section className="py-10 text-center">
           <div className="font-display num text-[88px] leading-none">{streak}</div>
           <p className="mt-2 text-[17px] text-mute">planned {streak === 1 ? 'session' : 'sessions'} in a row</p>

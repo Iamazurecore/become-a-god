@@ -13,7 +13,7 @@ import { NavList, PageHeader, Segmented } from '@/components/ui';
 export const chartTheme = {
   grid: '#2c2c2e',
   axis: { fill: '#98989f', fontSize: 12 },
-  tooltip: { contentStyle: { background: '#2c2c2e', border: 'none', borderRadius: 12, fontSize: 14, color: '#fff' }, itemStyle: { color: '#fff' }, cursor: { fill: 'rgba(255,255,255,0.05)' } },
+  tooltip: { contentStyle: { background: '#2c2c2e', border: 'none', borderRadius: 12, fontSize: 14, color: '#fff' }, itemStyle: { color: '#fff' }, cursor: { fill: 'rgba(255,255,255,0.06)', stroke: 'none' } },
 };
 
 type View = 'workouts' | 'minutes' | 'muscles';
@@ -44,8 +44,9 @@ export default function ProgressHome() {
   return (
     <div>
       <PageHeader title="Progress" />
-      <div className="px-5 md:px-0">
-        <div className="mt-6">
+      <div className="panes mt-6 px-5 tab:px-0">
+        <div>
+        <div>
           <Segmented label="Chart" value={view} onChange={setView} options={[{ value: 'workouts', label: 'Workouts' }, { value: 'minutes', label: 'Time' }, { value: 'muscles', label: 'Muscles' }]} />
         </div>
         <section className="card mt-4 p-5">
@@ -68,8 +69,9 @@ export default function ProgressHome() {
             )}
           </div>
         </section>
+        </div>
         <NavList
-          className="mt-6"
+          className="mt-6 two:mt-0"
           items={[
             { to: '/progress/totals', title: 'Streak and totals', value: streak ? `${streak} in a row` : cons.planned ? `${Math.round(cons.pct * 100)}%` : undefined },
             { to: '/progress/history', title: 'History', value: all.workouts },

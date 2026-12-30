@@ -17,8 +17,8 @@ function MiniLink({ e, dir }: { e: Exercise; dir?: 'up' | 'down' }) {
         <ExerciseFigure exercise={e} playing={false} label={false} />
       </div>
       <div className="min-w-0 flex-1">
-        <div className="truncate text-[16px]">{e.name}</div>
-        <div className="text-[12px] text-mute">{LEVEL_LABEL[e.level]}</div>
+        <div className="text-[16px]">{e.name}</div>
+        <div className="text-[13px] text-mute">{LEVEL_LABEL[e.level]}</div>
       </div>
       {dir === 'up' && <ArrowUp size={16} className="text-accent" />}
       {dir === 'down' && <ArrowDown size={16} className="text-mute" />}
@@ -70,12 +70,12 @@ export function ExerciseDetail() {
   return (
     <div>
       <PageHeader back title={e.name} right={<Button size="sm" variant="ghost" icon={<Plus size={16} />} onClick={() => setAddOpen(true)}>Add</Button>} />
-      <div className="px-5 md:px-0">
+      <div className="px-5 tab:px-0">
         <div className="relative mt-5 overflow-hidden rounded-[28px] bg-coal">
           <div className="relative aspect-[4/3] p-4">
             <ExerciseFigure exercise={e} />
           </div>
-          <div className="absolute bottom-3 left-4 text-[11px] text-dim">Red shows the main working muscles</div>
+          <div className="absolute bottom-3 left-4 text-[13px] text-dim">Red shows the main working muscles</div>
         </div>
 
 
@@ -105,15 +105,15 @@ export function ExerciseDetail() {
             <div className="font-display num text-[22px]">
               {e.sets[0] === e.sets[1] ? e.sets[0] : `${e.sets[0]}–${e.sets[1]}`}
             </div>
-            <div className="text-[12px] text-mute">Sets</div>
+            <div className="text-[13px] text-mute">Sets</div>
           </div>
           <div>
             <div className="font-display num text-[22px]">{formatTarget(e, defaultTarget(e)).replace(' / side', '')}</div>
-            <div className="text-[12px] text-mute">{e.measure === 'time' ? 'Seconds' : 'Reps'}{e.perSide ? ' / side' : ''}</div>
+            <div className="text-[13px] text-mute">{e.measure === 'time' ? 'Seconds' : 'Reps'}{e.perSide ? ' / side' : ''}</div>
           </div>
           <div>
             <div className="font-display num text-[22px]">{e.rest}s</div>
-            <div className="text-[12px] text-mute">Rest</div>
+            <div className="text-[13px] text-mute">Rest</div>
           </div>
           {e.tempo && <div className="col-span-3 border-t border-line pt-3 text-[13px] text-mute">Tempo {e.tempo} (lower – pause – lift, seconds)</div>}
         </Card>
@@ -242,18 +242,18 @@ export function ExerciseDetail() {
         )}
 
         <Section title="References">
-          <Card className="p-0">
+          <Card className="p-0!">
             {e.sources.map((s) => (
               <a key={s} href={SOURCES[s].url} target="_blank" rel="noreferrer" className="flex items-center gap-3 border-b border-line px-4 py-3 last:border-0 hover:bg-ash">
                 <div className="min-w-0 flex-1">
-                  <div className="truncate text-[14px]">{SOURCES[s].title}</div>
-                  <div className="truncate text-[12px] text-dim">{SOURCES[s].publisher}</div>
+                  <div className="text-[14px]">{SOURCES[s].title}</div>
+                  <div className="text-[13px] text-dim">{SOURCES[s].publisher}</div>
                 </div>
                 <ExternalLink size={14} className="text-dim" />
               </a>
             ))}
           </Card>
-          <p className="mt-2 px-1 text-[12px] leading-relaxed text-dim">Instructions are written in plain language and aligned with general guidance from these organisations; they are not a substitute for individual advice from a qualified professional.</p>
+          <p className="mt-2 px-1 text-[13px] leading-relaxed text-dim">Instructions are written in plain language and aligned with general guidance from these organisations; they are not a substitute for individual advice from a qualified professional.</p>
         </Section>
           </>
         )}

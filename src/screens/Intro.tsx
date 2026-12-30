@@ -49,7 +49,7 @@ export function Intro({ onDone }: { onDone: () => void }) {
   };
 
   return (
-    <div ref={root} className="relative flex min-h-dvh flex-col items-center overflow-hidden bg-ink px-6 pb-safe text-center" onPointerDown={() => unlockAudio()}>
+    <div ref={root} className="relative flex min-h-(--app-h) flex-col items-center overflow-hidden bg-ink px-6 pb-safe text-center" onPointerDown={() => unlockAudio()}>
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center" aria-hidden>
         {particles.map((_, i) => (
           <span key={i} data-p className="absolute h-1 w-1 rounded-full bg-accent opacity-0" />

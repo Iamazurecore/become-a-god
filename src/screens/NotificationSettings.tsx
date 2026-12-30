@@ -15,7 +15,7 @@ export default function NotificationSettings() {
   return (
     <div>
       <PageHeader back title="Notifications" sub="Encouraging, never guilt-based, and never on rest days unless you ask." />
-      <div className="px-5 md:px-0">
+      <div className="px-5 tab:px-0">
         <Card className="mt-6">
           <Toggle
             checked={n.enabled && perm === 'granted'}

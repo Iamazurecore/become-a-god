@@ -46,7 +46,7 @@ export function Library() {
   return (
     <div>
       <PageHeader back="/workouts" title="Exercises" />
-      <div className="sticky top-0 z-20 -mt-1 bg-ink/95 px-5 pb-3 pt-4 backdrop-blur-xl md:px-0">
+      <div className="sticky top-[env(safe-area-inset-top)] z-20 -mt-1 bg-ink px-5 pb-3 pt-4 tab:px-0">
         <div className="flex gap-2">
           <label className="relative flex-1">
             <span className="sr-only">Search exercises</span>
@@ -60,10 +60,10 @@ export function Library() {
           </label>
           <button onClick={() => setOpen(true)} aria-label="Filters" className={cx('relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition', activeFilters ? 'bg-coal text-accent' : 'bg-coal text-bone')}>
             <SlidersHorizontal size={18} />
-            {activeFilters > 0 && <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-blood text-[11px] font-bold text-accent-ink">{activeFilters}</span>}
+            {activeFilters > 0 && <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-blood text-[13px] font-bold text-accent-ink">{activeFilters}</span>}
           </button>
         </div>
-        <div className="no-scrollbar -mx-5 mt-3 flex gap-2 overflow-x-auto px-5 md:mx-0 md:px-0">
+        <div className="no-scrollbar -mx-5 mt-3 flex gap-2 overflow-x-auto px-5 tab:mx-0 tab:px-0">
           {CATS.map((c) => (
             <Chip key={c} active={cat === c} onClick={() => setCat(c)}>
               {c === 'all' ? 'All' : CATEGORY_LABEL[c]}
@@ -72,8 +72,8 @@ export function Library() {
         </div>
       </div>
 
-      <div className="px-5 md:px-0">
-        <div className="mb-3 mt-2 text-[12px] text-dim">{list.length} result{list.length === 1 ? '' : 's'}</div>
+      <div className="px-5 tab:px-0">
+        <div className="mb-3 mt-2 text-[13px] text-dim">{list.length} result{list.length === 1 ? '' : 's'}</div>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {list.map((e) => (
             <Link key={e.id} to={`/library/${e.id}`} className="card-ash flex items-center gap-4 p-3 pr-4 transition active:opacity-70 active:scale-[0.99]">
@@ -81,7 +81,7 @@ export function Library() {
                 <ExerciseFigure exercise={e} playing={false} label={false} />
               </div>
               <div className="min-w-0 flex-1">
-                <div className="truncate text-[17px]">{e.name}</div>
+                <div className="text-[17px]">{e.name}</div>
                 <div className="mt-1.5 flex items-center gap-2">
                   <span className="text-[13px] text-mute">{LEVEL_LABEL[e.level]}</span>
                 </div>

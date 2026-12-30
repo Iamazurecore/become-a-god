@@ -159,7 +159,7 @@ export function Onboarding({ mode }: { mode: 'initial' | 'reassess' }) {
   const fromDisplayW = (v: string) => (v === '' ? undefined : units === 'metric' ? Number(v) : Number(v) / 2.20462);
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-xl flex-col px-5 pt-safe">
+    <div className="mx-auto flex min-h-(--app-h) max-w-xl flex-col px-5 pt-safe">
       <div className="flex items-center justify-between gap-3 pt-2">
         {step > 0 && !(mode === 'reassess' && step === 1) ? (
           <IconButton label="Previous step" onClick={() => setStep((s) => s - 1)}>
@@ -195,7 +195,7 @@ export function Onboarding({ mode }: { mode: 'initial' | 'reassess' }) {
                 <input className={inputCls} value={p.name} onChange={(e) => set('name', e.target.value)} placeholder="Name" autoComplete="given-name" />
               </Field>
             </div>
-            <p className="mt-6 text-[12px] leading-relaxed text-dim">Everything stays on this device. Nothing is uploaded.</p>
+            <p className="mt-6 text-[13px] leading-relaxed text-dim">Everything stays on this device. Nothing is uploaded.</p>
           </div>
         )}
 
@@ -240,7 +240,7 @@ export function Onboarding({ mode }: { mode: 'initial' | 'reassess' }) {
                 { value: 'advanced', label: 'Advanced' },
               ]}
             />
-            <p className="mt-3 text-[12px] text-dim">We use whichever is more conservative: this rating or your test results.</p>
+            <p className="mt-3 text-[13px] text-dim">We use whichever is more conservative: this rating or your test results.</p>
           </div>
         )}
 
@@ -253,7 +253,7 @@ export function Onboarding({ mode }: { mode: 'initial' | 'reassess' }) {
               <div className="mt-3">
                 <Stepper label="Push-ups" value={p.pushupMax} onChange={(v) => set('pushupMax', v)} max={150} unit="reps" />
               </div>
-              <p className="mt-2 text-center text-[12px] text-dim">Can’t do one yet? Leave it at 0 — you’ll start with wall or incline push-ups.</p>
+              <p className="mt-2 text-center text-[13px] text-dim">Can’t do one yet? Leave it at 0 — you’ll start with wall or incline push-ups.</p>
             </div>
             <div className="card mt-3 p-5">
               <div className="eyebrow">Max bodyweight squats (thighs to parallel)</div>
@@ -344,7 +344,7 @@ export function Onboarding({ mode }: { mode: 'initial' | 'reassess' }) {
                 <OptionCard key={e} multi selected={p.equipment.includes(e)} onClick={() => set('equipment', toggle(p.equipment, e))} title={EQUIPMENT_LABEL[e]} />
               ))}
             </div>
-            <p className="mt-4 text-[12px] text-dim">A wall, floor space and a towel are assumed.</p>
+            <p className="mt-4 text-[13px] text-dim">A wall, floor space and a towel are assumed.</p>
           </div>
         )}
 
@@ -380,17 +380,17 @@ export function Onboarding({ mode }: { mode: 'initial' | 'reassess' }) {
                 const opt = preview.programme.optional.includes(i);
                 return (
                   <div key={i} className="card-ash flex items-center gap-4 px-4 py-3">
-                    <div className="w-10 text-[12px] font-semibold text-mute">{WEEKDAYS_SHORT[i]}</div>
+                    <div className="w-10 text-[13px] font-semibold text-mute">{WEEKDAYS_SHORT[i]}</div>
                     <div className="min-w-0 flex-1">
-                      <div className={cx('truncate text-[14px] font-semibold', !t && 'text-dim')}>{t ? t.name : 'Rest'}</div>
-                      {t && <div className="truncate text-[12px] text-mute">{t.kind === 'strength' ? t.items.map((it) => EXERCISE_MAP[it.exerciseId]?.name).slice(0, 3).join(' · ') : t.focus}</div>}
+                      <div className={cx('text-[14px] font-semibold', !t && 'text-dim')}>{t ? t.name : 'Rest'}</div>
+                      {t && <div className="text-[13px] text-mute">{t.kind === 'strength' ? t.items.map((it) => EXERCISE_MAP[it.exerciseId]?.name).slice(0, 3).join(' · ') : t.focus}</div>}
                     </div>
-                    {t && <div className="text-[12px] text-mute">{opt ? 'Optional' : `~${estimateMinutes(t)} min`}</div>}
+                    {t && <div className="text-[13px] text-mute">{opt ? 'Optional' : `~${estimateMinutes(t)} min`}</div>}
                   </div>
                 );
               })}
             </div>
-            <p className="mt-4 text-[12px] leading-relaxed text-dim">You can swap, reorder or skip any exercise and build your own routines later.</p>
+            <p className="mt-4 text-[13px] leading-relaxed text-dim">You can swap, reorder or skip any exercise and build your own routines later.</p>
           </div>
         )}
       </div>

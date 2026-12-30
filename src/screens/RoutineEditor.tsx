@@ -50,8 +50,8 @@ function Picker({ open, onClose, onPick, initialCategory }: { open: boolean; onC
               <ExerciseFigure exercise={e} playing={false} label={false} />
             </div>
             <div className="min-w-0 flex-1">
-              <div className="truncate text-[16px]">{e.name}</div>
-              <div className="text-[12px] text-mute capitalize">{e.level}</div>
+              <div className="text-[16px]">{e.name}</div>
+              <div className="text-[13px] text-mute capitalize">{e.level}</div>
             </div>
             <Plus size={16} className="text-dim" />
           </button>
@@ -151,7 +151,7 @@ export default function RoutineEditor() {
   return (
     <div>
       <PageHeader back title={id === 'new' ? 'New routine' : 'Edit workout'} right={<Button size="sm" onClick={save}>Save</Button>} />
-      <div className="px-5 md:px-0">
+      <div className="px-5 tab:px-0">
         <div className="mt-6 grid gap-3">
           <Field label="Name">
             <input className={inputCls} value={t.name} onChange={(e) => update({ name: e.target.value })} />
@@ -184,7 +184,7 @@ export default function RoutineEditor() {
           </Section>
         )}
 
-        <Section title="Exercises" action={<button className="text-[13px] text-accent" onClick={() => setPick({ mode: 'add' })}>Add</button>}>
+        <Section title="Exercises" action={<button className="-my-2.5 min-h-11 min-w-11 px-2 text-[17px] text-accent" onClick={() => setPick({ mode: 'add' })}>Add</button>}>
           <div className="space-y-2">
             {t.items.map((it, i) => {
               const e = EXERCISE_MAP[it.exerciseId];
@@ -196,7 +196,7 @@ export default function RoutineEditor() {
                       <ExerciseFigure exercise={e} playing={false} label={false} />
                     </div>
                     <button className="min-w-0 flex-1 text-left" onClick={() => !isInterval && setEdit(i)}>
-                      <div className="truncate text-[15px] font-semibold">{e.name}</div>
+                      <div className="text-[15px] font-semibold">{e.name}</div>
                       <div className="text-[13px] text-mute">{isInterval ? `${it.target[0]}s work` : `${it.sets} × ${formatTarget(e, it.target)} · rest ${it.rest}s`}</div>
                     </button>
                   </div>
@@ -223,7 +223,7 @@ export default function RoutineEditor() {
           </div>
         </Section>
 
-        <Section title="Warm-up & cool-down" action={<button className="flex items-center gap-1 text-[13px] text-accent" onClick={regenerateWarmup}><RefreshCw size={13} /> Match to workout</button>}>
+        <Section title="Warm-up & cool-down" action={<button className="-my-2.5 flex min-h-11 items-center gap-1.5 px-2 text-[15px] text-accent" aria-label="Match warm-up to workout" onClick={regenerateWarmup}><RefreshCw size={15} /> Match</button>}>
           <div className="card p-4 text-[13px] text-mute">
             {t.warmup.length ? `${t.warmup.length} warm-up movements (${Math.round(t.warmup.reduce((a, w) => a + w.seconds, 0) / 60)} min)` : 'A warm-up will be generated on save.'}
             {' · '}
@@ -257,7 +257,7 @@ export default function RoutineEditor() {
             <Field label="Tempo (optional)" hint="e.g. 3-1-1 = 3 s down, 1 s pause, 1 s up">
               <input className={inputCls} value={editing.tempo ?? ''} onChange={(e) => setItem(edit, { tempo: e.target.value || undefined })} />
             </Field>
-            <p className="text-[12px] text-dim">Programme targets are also adjusted automatically by the progression engine as you improve.</p>
+            <p className="text-[13px] text-dim">Programme targets are also adjusted automatically by the progression engine as you improve.</p>
             <Button block onClick={() => setEdit(null)}>
               Done
             </Button>

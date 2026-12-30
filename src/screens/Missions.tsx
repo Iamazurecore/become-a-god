@@ -12,11 +12,11 @@ function List({ items }: { items: MissionState[] }) {
       {items.map((m) => (
         <div key={m.id} className="flex items-center gap-4 px-4 py-4">
           <Ring value={m.progress / m.goal} size={44} stroke={4}>
-            {m.done ? <Check size={16} className="text-accent" /> : <span className="num text-[11px] text-mute">{m.goal > 10 ? `${Math.round((m.progress / m.goal) * 100)}%` : `${m.progress}/${m.goal}`}</span>}
+            {m.done ? <Check size={16} className="text-accent" /> : <span className="num text-[13px] text-mute">{m.goal > 10 ? `${Math.round((m.progress / m.goal) * 100)}%` : `${m.progress}/${m.goal}`}</span>}
           </Ring>
           <div className="min-w-0 flex-1">
             <div className={cx('text-[17px]', m.done && 'text-mute')}>{m.title}</div>
-            <div className="text-[12px] leading-snug text-dim">{m.detail}</div>
+            <div className="text-[13px] leading-snug text-dim">{m.detail}</div>
           </div>
           <span className={cx('num shrink-0 text-[13px] font-semibold', m.done ? 'text-accent' : 'text-mute')}>+{m.xp}</span>
         </div>
@@ -33,14 +33,14 @@ export default function Missions() {
   return (
     <div>
       <PageHeader back title="Missions" sub="Missions complete automatically from your normal workout logging and adapt to your programme and level. They never ask for extra volume beyond your plan." />
-      <div className="px-5 md:px-0">
+      <div className="px-5 tab:px-0">
         <Section title="Today">
           <List items={daily} />
         </Section>
         <Section title="This week">
           <List items={weekly} />
         </Section>
-        <p className="mt-4 px-1 text-[12px] text-dim">Daily missions reset at midnight; weekly missions reset on Monday (your device’s local time).</p>
+        <p className="mt-4 px-1 text-[13px] text-dim">Daily missions reset at midnight; weekly missions reset on Monday (your device’s local time).</p>
       </div>
     </div>
   );

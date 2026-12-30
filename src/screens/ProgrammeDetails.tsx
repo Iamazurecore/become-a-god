@@ -45,7 +45,7 @@ export default function ProgrammeDetails() {
   return (
     <div>
       <PageHeader back title={programme.name} sub={programme.description} />
-      <div className="px-5 md:px-0">
+      <div className="px-5 tab:px-0">
         <Card className="mt-6">
           <div className="flex items-end justify-between">
             <div>
@@ -68,10 +68,10 @@ export default function ProgrammeDetails() {
               <div className="font-display num mt-1 text-[22px]">{phase.daysIn + 1}</div>
             </div>
           </div>
-          <p className="mt-4 text-[12px] leading-relaxed text-dim">Each 4-week phase completed with at least 75% of planned sessions earns phase XP. Re-assess at the end of a phase to recalibrate.</p>
+          <p className="mt-4 text-[13px] leading-relaxed text-dim">Each 4-week phase completed with at least 75% of planned sessions earns phase XP. Re-assess at the end of a phase to recalibrate.</p>
         </Card>
 
-        <Section title="Weekly schedule" action={<span className="text-[12px] text-dim">Tap a day to change</span>}>
+        <Section title="Weekly schedule" action={<span className="text-[13px] text-dim">Tap a day to change</span>}>
           <div className="card rows overflow-hidden">
             {programme.schedule.map((tid, i) => {
               const t = tid ? tmap.get(tid) : undefined;
@@ -79,8 +79,8 @@ export default function ProgrammeDetails() {
                 <button key={i} onClick={() => setEditDay(i)} className="flex w-full items-center gap-4 px-4 py-3.5 text-left transition hover:bg-ash">
                   <div className="w-24 text-[13px] font-semibold text-mute">{WEEKDAYS[i]}</div>
                   <div className="min-w-0 flex-1">
-                    <div className={cx('truncate text-[16px]', !t && 'text-dim')}>{t?.name ?? 'Rest'}</div>
-                    {t && <div className="text-[12px] text-dim">{programme.optional.includes(i) ? 'Optional' : 'Required'} · ~{estimateMinutes(t)} min</div>}
+                    <div className={cx('text-[16px]', !t && 'text-dim')}>{t?.name ?? 'Rest'}</div>
+                    {t && <div className="text-[13px] text-dim">{programme.optional.includes(i) ? 'Optional' : 'Required'} · ~{estimateMinutes(t)} min</div>}
                   </div>
                 </button>
               );
@@ -108,7 +108,7 @@ export default function ProgrammeDetails() {
               .map((t) => (
                 <Link key={t.id} to={`/workouts/t/${t.id}`} className="flex items-center justify-between px-4 py-3.5 hover:bg-ash">
                   <span className="text-[16px]">{t.name}</span>
-                  <span className="text-[12px] text-mute">{t.items.length || t.warmup.length} exercises</span>
+                  <span className="text-[13px] text-mute">{t.items.length || t.warmup.length} exercises</span>
                 </Link>
               ))}
           </div>
@@ -117,7 +117,7 @@ export default function ProgrammeDetails() {
         <Button variant="outline" block className="mt-8" icon={<ClipboardCheck size={18} />} onClick={() => nav('/profile/assessment')}>
           Re-assess & regenerate programme
         </Button>
-        <p className="mt-2 px-1 text-center text-[12px] text-dim">Your history, records, XP and custom routines are kept.</p>
+        <p className="mt-2 px-1 text-center text-[13px] text-dim">Your history, records, XP and custom routines are kept.</p>
       </div>
 
       <Sheet open={editDay !== null} onClose={() => setEditDay(null)} title={editDay !== null ? WEEKDAYS[editDay] : ''}>
@@ -130,7 +130,7 @@ export default function ProgrammeDetails() {
               {templates.map((t) => (
                 <button key={t.id} onClick={() => { void setDay(editDay, t.id, programme.optional.includes(editDay)); setEditDay(null); }} className={cx('flex w-full flex-col px-4 py-3.5 text-left hover:bg-ash', programme.schedule[editDay] === t.id && 'text-accent')}>
                   <span className="text-[16px]">{t.name}</span>
-                  <span className="text-[12px] text-mute">{t.custom ? 'My routine' : t.focus}</span>
+                  <span className="text-[13px] text-mute">{t.custom ? 'My routine' : t.focus}</span>
                 </button>
               ))}
             </div>

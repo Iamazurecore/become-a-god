@@ -90,6 +90,7 @@ Splash · Cinematic first-launch intro · Onboarding / fitness assessment · Das
 - One job per screen. Home shows only what to do now, the week, and rank. Extra detail is one tap away in a list.
 - System font, true black, grouped lists, one red. `accent` is red for text and icons; `blood` is the deeper fill behind white text.
 - Leaving the player pauses and saves the workout; Home then shows a red **Resume** card.
+- Layout bands live in `src/index.css` (`tab`, `two`, `side`, `short`) and depend on window size, not device. Size full-height screens with `--app-h`, not `100dvh`: iOS 26 starts installed apps one status bar short (WebKit 301108).
 - Emblems, logo and app icons all come from `src/rank/emblem.ts`. Run `npm run icons` after changing the dumbbell.
 
 ### Known platform limits (honest list)

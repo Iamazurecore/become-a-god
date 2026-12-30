@@ -14,7 +14,7 @@ export default function References() {
   return (
     <div>
       <PageHeader back title="References" />
-      <div className="px-5 md:px-0">
+      <div className="px-5 tab:px-0">
         <Card className="mt-6 text-[14px] leading-relaxed text-mute">
           <p>
             <strong className="text-bone">How the programme works.</strong> Each muscle group is trained about twice a week where your schedule allows, with working-set volume building towards roughly 10 or more weekly sets for priority groups. Research summarised below supports a graded relationship between weekly sets and muscle growth, a benefit of training muscles at least twice weekly, and similar muscle growth from lighter loads (like bodyweight) when sets are taken close to failure — which is why logging honest effort matters.
@@ -28,12 +28,12 @@ export default function References() {
         </Card>
         {GROUPS.map((g) => (
           <Section key={g.title} title={g.title}>
-            <Card className="p-0">
+            <Card className="p-0!">
               {g.keys.map((k) => (
                 <a key={k} href={SOURCES[k].url} target="_blank" rel="noreferrer" className="flex items-center gap-3 border-b border-line px-4 py-3.5 last:border-0 hover:bg-ash">
                   <div className="min-w-0 flex-1">
                     <div className="text-[14px]">{SOURCES[k].title}</div>
-                    <div className="text-[12px] text-dim">{SOURCES[k].publisher}</div>
+                    <div className="text-[13px] text-dim">{SOURCES[k].publisher}</div>
                   </div>
                   <ExternalLink size={14} className="shrink-0 text-dim" />
                 </a>

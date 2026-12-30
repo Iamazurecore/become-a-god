@@ -45,7 +45,7 @@ export default function Backup() {
   return (
     <div>
       <PageHeader back title="Backup & restore" sub="Everything is stored locally on this device. Export a backup regularly — especially before changing phones or clearing browser data." />
-      <div className="px-5 md:px-0">
+      <div className="px-5 tab:px-0">
         {counts && (
           <Card className="mt-6 grid grid-cols-4 gap-2 text-center">
             {[
@@ -56,7 +56,7 @@ export default function Backup() {
             ].map(([l, v]) => (
               <div key={l}>
                 <div className="font-display num text-[22px]">{v}</div>
-                <div className="text-[11px] text-mute">{l}</div>
+                <div className="text-[13px] text-mute">{l}</div>
               </div>
             ))}
           </Card>

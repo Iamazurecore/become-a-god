@@ -48,8 +48,8 @@ export function Dashboard() {
       {xp.rank >= 8 && <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-80" style={{ background: 'radial-gradient(70% 70% at 50% 0%, rgba(207,15,28,.3), transparent)' }} />}
       <div className="relative">
         <PageHeader title={WEEKDAYS[dow]} sub={message} />
-        <div className="px-5 md:px-0">
-          <section className={cx('mt-7 rounded-[28px] p-6', open ? 'bg-blood' : 'bg-coal')}>
+        <div className="panes mt-7 px-5 tab:px-0">
+          <section className={cx('rounded-[28px] p-6', open ? 'bg-blood' : 'bg-coal')}>
             <div className={cx('text-[15px]', open ? 'text-white' : 'text-mute')}>{hero.label}</div>
             <h2 className="font-display mt-1 text-[28px]">{hero.title}</h2>
             <p className={cx('num mt-1 text-[17px]', open ? 'text-white' : 'text-mute')}>{hero.detail}</p>
@@ -63,7 +63,8 @@ export function Dashboard() {
             )}
           </section>
 
-          <ol className="mt-8 grid grid-cols-7" aria-label="This week">
+          <div>
+          <ol className="mt-8 grid two:mt-2 grid-cols-7" aria-label="This week">
             {WEEKDAYS_SHORT.map((d, i) => {
               const day = addDays(monday, i);
               const done = doneDays.has(day);
@@ -89,6 +90,7 @@ export function Dashboard() {
             </div>
             <ChevronRight size={18} className="shrink-0 text-dim" aria-hidden />
           </Link>
+          </div>
         </div>
       </div>
     </div>

@@ -50,18 +50,18 @@ function Thumb({ p, onClick }: { p: ProgressPhoto; onClick: () => void }) {
   return (
     <button onClick={onClick} className="relative aspect-[3/4] overflow-hidden rounded-2xl border border-line bg-ash">
       {url && <img src={url} alt={`${p.view} view, ${formatDay(p.date)}`} className="h-full w-full object-cover" />}
-      <span className="absolute bottom-2 left-2 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-semibold backdrop-blur">{p.view}</span>
+      <span className="absolute bottom-2 left-2 rounded-full bg-black/60 px-2 py-0.5 text-[13px] font-semibold backdrop-blur">{p.view}</span>
     </button>
   );
 }
 
 function Full({ p }: { p?: ProgressPhoto }) {
   const url = useObjectUrl(p?.blob);
-  if (!p) return <div className="flex aspect-[3/4] items-center justify-center rounded-2xl border border-dashed border-line text-[12px] text-dim">No photo</div>;
+  if (!p) return <div className="flex aspect-[3/4] items-center justify-center rounded-2xl border border-dashed border-line text-[13px] text-dim">No photo</div>;
   return (
     <figure>
       <div className="aspect-[3/4] overflow-hidden rounded-2xl border border-line bg-ash">{url && <img src={url} alt={`${p.view} view, ${formatDay(p.date)}`} className="h-full w-full object-cover" />}</div>
-      <figcaption className="mt-1.5 text-center text-[12px] text-mute">{formatDay(p.date, { day: 'numeric', month: 'short', year: 'numeric' })}</figcaption>
+      <figcaption className="mt-1.5 text-center text-[13px] text-mute">{formatDay(p.date, { day: 'numeric', month: 'short', year: 'numeric' })}</figcaption>
     </figure>
   );
 }
@@ -100,7 +100,7 @@ export default function Photos() {
   return (
     <div>
       <PageHeader back title="Progress photos" />
-      <div className="px-5 md:px-0">
+      <div className="px-5 tab:px-0">
         <div className="mt-4 flex items-start gap-3 rounded-2xl border border-line bg-coal p-4 text-[13px] leading-relaxed text-mute">
           <Lock size={16} className="mt-0.5 shrink-0 text-accent" />
           Photos are stored only in this app’s private storage on this device, resized and stripped of location metadata. They are never uploaded. They are excluded from backups unless you choose to include them.
@@ -120,7 +120,7 @@ export default function Photos() {
           <Button block className="mt-4" icon={<Camera size={18} />} disabled={busy} onClick={() => fileRef.current?.click()}>
             {busy ? 'Saving…' : `Add ${view} photo`}
           </Button>
-          <p className="mt-2 text-[12px] text-dim">Tip: same spot, lighting, time of day and pose each time.</p>
+          <p className="mt-2 text-[13px] text-dim">Tip: same spot, lighting, time of day and pose each time.</p>
         </Card>
 
         {photos.length >= 2 && (

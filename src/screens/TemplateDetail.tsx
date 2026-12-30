@@ -63,22 +63,22 @@ export function TemplateDetail() {
           </>
         }
       />
-      <div className="px-5 md:px-0">
+      <div className="px-5 tab:px-0">
         <p className="mt-2 text-[17px] text-mute">{estimateMinutes(t)} min, {t.groups.map((g) => GROUP_LABEL[g].toLowerCase()).join(', ')}</p>
 
         {t.intervals && (
           <div className="card mt-5 grid grid-cols-3 gap-3 p-5 text-center">
             <div>
               <div className="font-display num text-[28px] text-accent">{t.intervals.work}s</div>
-              <div className="text-[12px] text-mute">Work</div>
+              <div className="text-[13px] text-mute">Work</div>
             </div>
             <div>
               <div className="font-display num text-[28px]">{t.intervals.rest}s</div>
-              <div className="text-[12px] text-mute">Rest</div>
+              <div className="text-[13px] text-mute">Rest</div>
             </div>
             <div>
               <div className="font-display num text-[28px]">×{t.intervals.rounds}</div>
-              <div className="text-[12px] text-mute">Rounds</div>
+              <div className="text-[13px] text-mute">Rounds</div>
             </div>
           </div>
         )}
@@ -90,8 +90,8 @@ export function TemplateDetail() {
               return (
                 <Link key={i} to={`/library/${w.exerciseId}`} className="flex items-center gap-3 px-4 py-3 transition hover:bg-ash">
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-[14px]">{e?.name}</div>
-                    {w.note && <div className="truncate text-[12px] text-dim">{w.note}</div>}
+                    <div className="text-[14px]">{e?.name}</div>
+                    {w.note && <div className="text-[13px] text-dim">{w.note}</div>}
                   </div>
                   <span className="num text-[13px] text-mute">{w.seconds}s</span>
                 </Link>
@@ -115,7 +115,7 @@ export function TemplateDetail() {
                       <ExerciseFigure exercise={e} playing={false} label={false} />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="truncate text-[17px]">{e.name}</div>
+                      <div className="text-[17px]">{e.name}</div>
                       <div className="mt-0.5 text-[15px] text-mute">
                         {t.intervals ? `${it.target[0]}s work × ${sets} rounds` : `${sets} × ${formatTarget(e, target)}`}
                         
@@ -134,8 +134,8 @@ export function TemplateDetail() {
               {t.cooldown.map((w, i) => (
                 <Link key={i} to={`/library/${w.exerciseId}`} className="flex items-center gap-3 px-4 py-3 transition hover:bg-ash">
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-[14px]">{EXERCISE_MAP[w.exerciseId]?.name}</div>
-                    {w.note && <div className="truncate text-[12px] text-dim">{w.note}</div>}
+                    <div className="text-[14px]">{EXERCISE_MAP[w.exerciseId]?.name}</div>
+                    {w.note && <div className="text-[13px] text-dim">{w.note}</div>}
                   </div>
                   <span className="num text-[13px] text-mute">{w.seconds}s</span>
                 </Link>
@@ -144,7 +144,7 @@ export function TemplateDetail() {
           </Section>
         )}
 
-        <div className="sticky bottom-[calc(74px+env(safe-area-inset-bottom))] z-10 mt-8 md:bottom-6">
+        <div className="sticky bottom-[calc(74px+env(safe-area-inset-bottom))] z-10 mt-8 tab:bottom-6">
           <Button size="lg" block onClick={begin}>
             Start workout
           </Button>

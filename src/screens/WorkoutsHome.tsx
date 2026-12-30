@@ -26,7 +26,7 @@ export function WorkoutsHome() {
   return (
     <div>
       <PageHeader title="Workouts" />
-      <div className="px-5 md:px-0">
+      <div className="px-5 tab:px-0">
         {from && to && (
           <section className="card mt-6 p-5">
             <h2 className="text-[17px] font-semibold">Ready for {to.name}?</h2>
@@ -48,7 +48,8 @@ export function WorkoutsHome() {
           </section>
         )}
 
-        <ol className="card rows mt-6 overflow-hidden" aria-label="This week">
+        <div className="panes mt-6">
+        <ol className="card rows overflow-hidden" aria-label="This week">
           {Array.from({ length: 7 }, (_, i) => {
             const day = addDays(ws, i);
             const t = templates.find((x) => x.id === programme?.schedule[i]);
@@ -57,7 +58,7 @@ export function WorkoutsHome() {
               <li key={i}>
                 <button onClick={() => t && nav(`/workouts/t/${t.id}`)} disabled={!t} className="flex min-h-[54px] w-full items-center gap-3 px-5 py-2.5 text-left transition enabled:active:bg-ash">
                   <span className={cx('w-11 shrink-0 text-[15px]', day === today ? 'font-semibold text-accent' : 'text-mute')}>{WEEKDAYS[i].slice(0, 3)}</span>
-                  <span className={cx('min-w-0 flex-1 truncate text-[17px]', !t && 'text-dim')}>{t ? t.name : 'Rest'}</span>
+                  <span className={cx('min-w-0 flex-1 text-[17px]', !t && 'text-dim')}>{t ? t.name : 'Rest'}</span>
                   {done ? <Check size={20} strokeWidth={2.6} className="text-accent" aria-label="Done" /> : t && <ChevronRight size={18} className="text-dim" aria-hidden />}
                 </button>
               </li>
@@ -66,13 +67,14 @@ export function WorkoutsHome() {
         </ol>
 
         <NavList
-          className="mt-6"
+          className="mt-6 two:mt-0"
           items={[
             { to: '/workouts/all', title: 'All workouts' },
             { to: '/library', title: 'Exercises', value: EXERCISES.length },
             ...(programme ? [{ to: '/workouts/programme', title: 'My programme', value: `Week ${phase.week} of ${phase.weeks}` }] : []),
           ]}
         />
+        </div>
       </div>
     </div>
   );

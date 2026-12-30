@@ -23,7 +23,7 @@ export default function Install() {
   return (
     <div>
       <PageHeader back title="Install Become a God" sub="Installed, it opens full-screen from your Home Screen, works offline and keeps your data on the device." />
-      <div className="px-5 md:px-0">
+      <div className="px-5 tab:px-0">
         {standalone ? (
           <Card className="mt-6 flex items-center gap-3 border-accent/30">
             <Check className="text-accent" />

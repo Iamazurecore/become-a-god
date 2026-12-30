@@ -24,7 +24,7 @@ export default function Records() {
   return (
     <div>
       <PageHeader back title="Personal records" sub="Your best good-form set for every exercise you’ve logged. Only sets marked with proper form count." />
-      <div className="px-5 md:px-0">
+      <div className="px-5 tab:px-0">
         {!best.length && (
           <div className="mt-6">
             <Empty icon={<Trophy size={28} />} title="No records yet" body="Complete a workout to set your baselines. Beat them later to earn PR XP." />
@@ -41,8 +41,8 @@ export default function Records() {
                   return (
                     <Link key={b.exerciseId} to={`/library/${e.id}`} className="flex items-center gap-4 px-4 py-3.5 hover:bg-ash">
                       <div className="min-w-0 flex-1">
-                        <div className="truncate text-[17px]">{e.name}</div>
-                        <div className="text-[12px] text-dim">
+                        <div className="text-[17px]">{e.name}</div>
+                        <div className="text-[13px] text-dim">
                           {main && `Set ${formatDay(main.d)}`}
                           {b.vol && ` · best session ${b.vol.v} reps`}
                         </div>

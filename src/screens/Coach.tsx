@@ -65,7 +65,7 @@ export default function Coach() {
   };
 
   return (
-    <div className="flex min-h-[calc(100dvh-88px)] flex-col md:min-h-dvh">
+    <div className="flex min-h-[calc(var(--app-h)-84px-env(safe-area-inset-bottom))] flex-col tab:min-h-(--app-h)">
       <PageHeader
         back
        
@@ -83,7 +83,7 @@ export default function Coach() {
           </>
         }
       />
-      <div className="flex-1 px-5 pt-4 md:px-0">
+      <div className="flex-1 px-5 pt-4 tab:px-0">
         {messages.length === 0 && (
           <div className="card p-5">
             <div className="flex items-center gap-3">
@@ -110,7 +110,7 @@ export default function Coach() {
                   {payload.links && (
                     <div className="mt-3 flex flex-wrap gap-2">
                       {payload.links.map((l) => (
-                        <Link key={l.to + l.label} to={l.to} className="rounded-full bg-ash-2 px-3 py-1.5 text-[12px] text-accent hover:bg-ash-3">
+                        <Link key={l.to + l.label} to={l.to} className="rounded-full bg-ash-2 px-3 py-1.5 text-[13px] text-accent hover:bg-ash-3">
                           {l.label}
                         </Link>
                       ))}
@@ -125,8 +125,8 @@ export default function Coach() {
         </div>
       </div>
 
-      <div className="sticky bottom-[calc(64px+env(safe-area-inset-bottom))] z-10 bg-gradient-to-t from-ink via-ink to-transparent px-5 pb-3 pt-6 md:bottom-0 md:px-0">
-        <div className="no-scrollbar -mx-5 mb-3 flex gap-2 overflow-x-auto px-5 md:mx-0 md:px-0">
+      <div className="sticky bottom-[calc(64px+env(safe-area-inset-bottom))] z-10 bg-gradient-to-t from-ink via-ink to-transparent px-5 pb-3 pt-6 tab:bottom-0 tab:px-0">
+        <div className="no-scrollbar -mx-5 mb-3 flex gap-2 overflow-x-auto px-5 tab:mx-0 tab:px-0">
           {SUGGESTIONS.map((s) => (
             <Chip key={s} onClick={() => send(s)}>
               {s}

@@ -23,7 +23,7 @@ export default function AllWorkouts() {
           </IconButton>
         }
       />
-      <div className="px-5 md:px-0">
+      <div className="px-5 tab:px-0">
         <NavList className="mt-6" items={programme.map(row)} />
         <Section title="My routines">
           {mine.length ? <NavList items={mine.map(row)} /> : <p className="px-1 text-[16px] leading-snug text-mute">Tap + to build your own from the exercise library.</p>}

@@ -77,7 +77,7 @@ export default function Measurements() {
   return (
     <div>
       <PageHeader back title="Body measurements" right={<Button size="sm" icon={<Plus size={16} />} onClick={startNew}>Log</Button>} />
-      <div className="px-5 md:px-0">
+      <div className="px-5 tab:px-0">
         <p className="mt-3 text-[14px] leading-relaxed text-mute">Measure in the morning, same conditions each time, every 2–4 weeks. Only values you enter are shown — nothing is estimated.</p>
         {rows.length === 0 ? (
           <div className="mt-6">
@@ -85,7 +85,7 @@ export default function Measurements() {
           </div>
         ) : (
           <>
-            <div className="no-scrollbar -mx-5 mt-6 flex gap-2 overflow-x-auto px-5 md:mx-0 md:px-0">
+            <div className="no-scrollbar -mx-5 mt-6 flex gap-2 overflow-x-auto px-5 tab:mx-0 tab:px-0">
               {KEYS.map(({ k, label }) => (
                 <Chip key={k} active={metric === k} onClick={() => setMetric(k)}>
                   {label}
@@ -127,12 +127,12 @@ export default function Measurements() {
                   <div key={m.id} className="flex items-start gap-3 px-4 py-3.5">
                     <button className="min-w-0 flex-1 text-left" onClick={() => startEdit(m)}>
                       <div className="text-[14px] font-semibold">{formatDay(m.date, { day: 'numeric', month: 'long', year: 'numeric' })}</div>
-                      <div className="mt-1 text-[12px] leading-relaxed text-mute">
+                      <div className="mt-1 text-[13px] leading-relaxed text-mute">
                         {KEYS.filter(({ k }) => m[k] !== undefined)
                           .map(({ k, label }) => `${label} ${fmt(k, m[k])}`)
                           .join(' · ')}
                       </div>
-                      {m.note && <div className="mt-1 text-[12px] text-dim">{m.note}</div>}
+                      {m.note && <div className="mt-1 text-[13px] text-dim">{m.note}</div>}
                     </button>
                     <IconButton label="Delete measurement" className="h-9 w-9" onClick={() => m.id !== undefined && db.measurements.delete(m.id)}>
                       <Trash2 size={15} />

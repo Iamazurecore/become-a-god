@@ -12,7 +12,7 @@ export default function History() {
   return (
     <div>
       <PageHeader back title="Workout history" />
-      <div className="px-5 md:px-0">
+      <div className="px-5 tab:px-0">
         {!list.length && (
           <div className="mt-6">
             <Empty icon={<HistoryIcon size={28} />} title="No workouts yet" body="Completed and partial sessions appear here with every set you logged." />
@@ -28,11 +28,11 @@ export default function History() {
                   <Link key={s.id} to={`/progress/history/${s.id}`} className="flex items-center gap-4 px-4 py-3.5 hover:bg-ash">
                     <div className="w-11 shrink-0 text-center">
                       <div className="font-display num text-[20px]">{formatDay(s.date, { day: 'numeric' })}</div>
-                      <div className="text-[10px] text-dim">{formatDay(s.date, { weekday: 'short' })}</div>
+                      <div className="text-[13px] text-dim">{formatDay(s.date, { weekday: 'short' })}</div>
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="truncate text-[17px]">{s.templateName}</div>
-                      <div className="text-[12px] text-mute">
+                      <div className="text-[17px]">{s.templateName}</div>
+                      <div className="text-[13px] text-mute">
                         {formatDuration(s.activeMs)} · {s.completedSets} sets · {s.totalReps} reps
                       </div>
                     </div>

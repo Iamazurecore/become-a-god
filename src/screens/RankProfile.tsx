@@ -44,8 +44,8 @@ function CurrentRank() {
   return (
     <div>
       <PageHeader back title="Rank" />
-      <div className="px-5 md:px-0">
-        <section className={cx('relative mt-4 flex flex-col items-center rounded-[28px] px-6 pb-7 pt-6 text-center', prefs.cardStyle !== 'default' && prefs.cardStyle, xp.rank >= 3 && prefs.cardStyle !== 'default' && 'border-sweep')}>
+      <div className="panes mt-4 px-5 tab:px-0">
+        <section className={cx('relative flex flex-col items-center rounded-[28px] px-6 pb-7 pt-6 text-center', prefs.cardStyle !== 'default' && prefs.cardStyle, xp.rank >= 3 && prefs.cardStyle !== 'default' && 'border-sweep')}>
           <div className={cx(xp.rank >= 11 && 'shimmer rounded-3xl')}>
             <RankEmblem rank={xp.rank} size={236} glow />
           </div>
@@ -55,7 +55,7 @@ function CurrentRank() {
           <p className="num mt-3 text-[15px] text-mute">{next ? `${xp.toNext.toLocaleString('en-GB')} XP to ${next.name}` : 'Highest rank reached'}</p>
         </section>
         <NavList
-          className="mt-6"
+          className="mt-6 two:mt-0"
           items={[
             { to: '/missions', title: 'Missions' },
             { to: '/rank/all', title: 'All ranks', value: `${xp.rank + 1} of ${RANKS.length}` },
@@ -82,7 +82,7 @@ function AllRanks() {
   return (
     <div>
       <PageHeader back title="All ranks" />
-      <ol className="mt-6 grid grid-cols-2 gap-x-3 gap-y-8 px-5 sm:grid-cols-3 md:px-0">
+      <ol className="mt-6 grid grid-cols-2 gap-x-3 gap-y-8 px-5 sm:grid-cols-3 tab:px-0">
         {RANKS.map((r) => {
           const earned = r.index <= xp.rank;
           const at = reachedAt.get(r.index);
@@ -106,7 +106,7 @@ function Achievements() {
   return (
     <div>
       <PageHeader back title="Achievements" />
-      <div className="px-5 md:px-0">
+      <div className="px-5 tab:px-0">
         <ul className="card rows mt-6">
           {sorted.map((a) => {
             const got = achievements.find((x) => x.id === a.id);
@@ -131,14 +131,14 @@ function XpGuide() {
   return (
     <div>
       <PageHeader back title="XP" />
-      <div className="px-5 md:px-0">
+      <div className="px-5 tab:px-0">
         <Section title="Recent">
           {ledger.length ? (
             <ul className="card rows">
               {ledger.map((e) => (
                 <li key={e.key} className="flex items-center justify-between gap-4 px-5 py-3">
                   <div className="min-w-0">
-                    <div className="truncate text-[16px]">{e.label}</div>
+                    <div className="text-[16px]">{e.label}</div>
                     <div className="text-[14px] text-mute">{formatDay(e.day)}</div>
                   </div>
                   <span className="num text-[16px]">+{e.amount}</span>

@@ -16,7 +16,7 @@ export function Profile() {
   return (
     <div>
       <PageHeader title={profile?.name || 'You'} />
-      <div className="px-5 md:px-0">
+      <div className="px-5 tab:px-0">
         <Link to="/rank" className="card mt-6 flex items-center gap-4 p-4 pr-5 active:bg-ash">
           <RankEmblem rank={xp.rank} size={68} />
           <div className="min-w-0 flex-1">
@@ -64,7 +64,7 @@ export function SettingsScreen() {
   return (
     <div>
       <PageHeader back title="Settings" />
-      <div className="px-5 md:px-0">
+      <div className="px-5 tab:px-0">
         <div className="mt-6">
           <Card className="py-2">
             <div className="py-3">
@@ -96,18 +96,18 @@ export function SettingsScreen() {
                   className={cx('relative h-20 overflow-hidden rounded-2xl border p-3 text-left text-[13px] font-medium transition', c.id === 'default' ? 'bg-coal' : c.id, prefs.cardStyle === c.id ? 'border-accent' : 'border-line', !unlocked && 'opacity-40')}
                 >
                   <span className="relative">{c.label}</span>
-                  <span className="relative mt-1 block text-[11px] text-mute">{unlocked ? (prefs.cardStyle === c.id ? 'Equipped' : 'Unlocked') : `Unlocks at ${RANKS[c.minRank].name}`}</span>
+                  <span className="relative mt-1 block text-[13px] text-mute">{unlocked ? (prefs.cardStyle === c.id ? 'Equipped' : 'Unlocked') : `Unlocks at ${RANKS[c.minRank].name}`}</span>
                 </button>
               );
             })}
           </div>
         </Section>
         <Section title="Advanced">
-          <Card className="rows p-0">
+          <Card className="rows p-0!">
             <button onClick={() => { setThresholds(prefs.rankXp); setXpOpen(true); }} className="flex w-full items-center justify-between px-4 py-3.5 text-left hover:bg-ash">
               <div>
                 <div className="text-[15px]">Rank XP thresholds</div>
-                <div className="text-[12px] text-mute">Configure how much XP each rank needs</div>
+                <div className="text-[13px] text-mute">Configure how much XP each rank needs</div>
               </div>
               <ChevronRight size={18} className="text-dim" />
             </button>

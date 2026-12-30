@@ -226,7 +226,7 @@ export function Player() {
   }, [ex, st, step, prefs.voice]);
 
   if (!session || !plan || !st || !step || !ex) {
-    return <div className="flex h-dvh items-center justify-center bg-ink text-mute">Loading workout…</div>;
+    return <div className="flex h-(--app-h) items-center justify-center bg-ink text-mute">Loading workout…</div>;
   }
 
   const timed = isTimed(step, ex);
@@ -318,7 +318,7 @@ export function Player() {
   const bigUnit = st.phase === 'rest' ? 'Rest' : timed ? (step.kind === 'set' ? `Hold, target ${formatTarget(ex, step.target)}` : 'Time') : `Reps${ex.perSide ? ' / side' : ''}`;
 
   return (
-    <div className="relative flex h-dvh flex-col overflow-hidden bg-ink">
+    <div className="relative flex h-(--app-h) flex-col overflow-hidden bg-ink">
       {/* segmented progress */}
       <div className="pt-safe px-4">
         <div className="flex gap-1 pt-2" role="progressbar" aria-label="Workout progress" aria-valuenow={Math.round(progressPct * 100)} aria-valuemin={0} aria-valuemax={100}>
@@ -347,11 +347,12 @@ export function Player() {
       </div>
 
       {plan.readinessAdjusted && st.idx === 0 && st.phase === 'ready' && (
-        <div className="mx-4 mt-3 rounded-xl border border-warn/30 bg-warn/[0.06] px-3 py-2 text-[12px] text-warn">Recovery-adjusted: one set fewer per exercise today.</div>
+        <div className="mx-4 mt-3 rounded-xl border border-warn/30 bg-warn/[0.06] px-3 py-2 text-[13px] text-warn">Recovery-adjusted: one set fewer per exercise today.</div>
       )}
 
+      <div className="flex min-h-0 flex-1 flex-col short:flex-row short:items-stretch two:mx-auto two:w-full two:max-w-6xl two:flex-row two:items-center">
       {/* demonstration */}
-      <button onClick={() => setHowOpen(true)} className="relative mx-4 mt-3 min-h-0 flex-1 overflow-hidden rounded-[28px] bg-coal" aria-label={`How to perform ${ex.name}`}>
+      <button onClick={() => setHowOpen(true)} className="relative mx-4 mt-3 min-h-0 flex-1 short:mb-[max(env(safe-area-inset-bottom),12px)] two:h-[70%] two:flex-none two:basis-1/2 overflow-hidden rounded-[28px] bg-coal" aria-label={`How to perform ${ex.name}`}>
         <div className="absolute inset-x-6 bottom-4 top-6">
           <ExerciseFigure exercise={ex} playing={!st.paused} />
         </div>
@@ -363,18 +364,19 @@ export function Player() {
         </span>
       </button>
 
+      <div className="short:flex short:min-h-0 short:flex-1 short:flex-col short:justify-end short:overflow-y-auto two:flex-1">
       {/* readout */}
-      <div className="px-5 pt-4">
+      <div className="px-5 pt-4 short:pt-1">
         <div className="flex items-end justify-between gap-4">
           <div className="min-w-0">
-            <div className={cx('font-display num leading-[0.82]', 'text-bone', bigValue.length > 5 ? 'text-[60px]' : 'text-[80px]')} aria-live="polite">
+            <div className={cx('font-display num leading-[0.82]', 'text-bone', bigValue.length > 5 ? 'text-[60px] short:text-[44px]' : 'text-[80px] short:text-[48px]')} aria-live="polite">
               {bigValue}
             </div>
             <div className="eyebrow mt-2">{bigUnit}</div>
           </div>
         </div>
-        <h1 className="font-display mt-4 truncate text-[24px]">{st.phase === 'rest' ? `Next: ${nextEx?.name ?? 'Finish'}` : ex.name}</h1>
-        <p className="mt-1 line-clamp-2 min-h-[2.6em] text-[16px] leading-snug text-mute">
+        <h1 className="font-display mt-4 line-clamp-2 short:mt-2 text-[24px]">{st.phase === 'rest' ? `Next: ${nextEx?.name ?? 'Finish'}` : ex.name}</h1>
+        <p className="mt-1 line-clamp-2 min-h-[2.6em] short:line-clamp-1 short:min-h-0 text-[16px] leading-snug text-mute">
           {st.phase === 'rest'
             ? nextStep?.kind === 'set'
               ? `Set ${nextStep.set} of ${nextStep.sets} · ${formatTarget(nextEx!, nextStep.target)}`
@@ -441,6 +443,9 @@ export function Player() {
         </div>
       </div>
 
+      </div>
+      </div>
+
       {/* rest overlay ring */}
       {st.phase === 'rest' && (
         <div className="pointer-events-none absolute inset-x-0 top-[22%] flex justify-center">
@@ -503,7 +508,7 @@ export function Player() {
         <ol className="space-y-3">
           {ex.steps.map((s, i) => (
             <li key={i} className="flex gap-3">
-              <span className="num flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ash-2 text-[12px] text-accent">{i + 1}</span>
+              <span className="num flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ash-2 text-[13px] text-accent">{i + 1}</span>
               <div>
                 <div className="text-[14px] font-semibold">{s.t}</div>
                 <div className="text-[14px] leading-relaxed text-mute">{s.d}</div>
@@ -525,7 +530,7 @@ export function Player() {
             </ul>
           </div>
         )}
-        <p className="mt-4 text-[12px] leading-relaxed text-dim">Stop immediately if you feel sharp pain, chest pain, dizziness or unusual breathlessness.</p>
+        <p className="mt-4 text-[13px] leading-relaxed text-dim">Stop immediately if you feel sharp pain, chest pain, dizziness or unusual breathlessness.</p>
       </Sheet>
 
       <FinishSheet
@@ -584,7 +589,7 @@ function LogSetSheet({ open, exercise, target, defaultValue, onClose, onSave }: 
             { value: 5, label: '5' },
           ]}
         />
-        <div className="mt-1.5 flex justify-between text-[11px] text-dim">
+        <div className="mt-1.5 flex justify-between text-[13px] text-dim">
           <span>Very easy</span>
           <span>{['', 'Very easy', 'Comfortable', 'Challenging', 'Very hard', 'Max effort'][rpe]}</span>
           <span>Max</span>
@@ -606,11 +611,11 @@ function FinishSheet({ open, onClose, completed, planned, mobility, timedDone, b
       <div className="grid grid-cols-2 gap-3">
         <div className="card-ash p-4">
           <div className="font-display num text-[28px]">{mobility ? timedDone : completed}</div>
-          <div className="text-[12px] text-mute">{mobility ? 'Movements completed' : `of ${planned} sets logged`}</div>
+          <div className="text-[13px] text-mute">{mobility ? 'Movements completed' : `of ${planned} sets logged`}</div>
         </div>
         <div className="card-ash p-4">
           <div className={cx('font-display text-[18px]', enough ? 'text-accent' : 'text-warn')}>{enough ? 'Complete' : 'Partial'}</div>
-          <div className="text-[12px] text-mute">{enough ? 'Counts as a completed workout' : 'Under 60% — logged as partial'}</div>
+          <div className="text-[13px] text-mute">{enough ? 'Counts as a completed workout' : 'Under 60% — logged as partial'}</div>
         </div>
       </div>
       <div className="mt-5">

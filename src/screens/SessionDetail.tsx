@@ -22,7 +22,7 @@ export default function SessionDetail() {
   return (
     <div>
       <PageHeader back sub={formatDay(s.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} title={s.templateName} right={<IconButton label="Delete session" onClick={() => setDel(true)}><Trash2 size={18} /></IconButton>} />
-      <div className="px-5 md:px-0">
+      <div className="px-5 tab:px-0">
         <div className="mt-4 flex flex-wrap gap-2">
           <Tag tone={s.status === 'completed' ? 'accent' : 'warn'}>{s.status}</Tag>
           {s.groups.map((g) => (
@@ -32,23 +32,23 @@ export default function SessionDetail() {
         <Card className="mt-4 grid grid-cols-4 gap-3 text-center">
           <div>
             <div className="font-display num text-[20px]">{formatDuration(s.activeMs)}</div>
-            <div className="text-[11px] text-mute">Duration</div>
+            <div className="text-[13px] text-mute">Duration</div>
           </div>
           <div>
             <div className="font-display num text-[20px]">{s.completedSets}</div>
-            <div className="text-[11px] text-mute">Sets</div>
+            <div className="text-[13px] text-mute">Sets</div>
           </div>
           <div>
             <div className="font-display num text-[20px]">{s.totalReps}</div>
-            <div className="text-[11px] text-mute">Reps</div>
+            <div className="text-[13px] text-mute">Reps</div>
           </div>
           <div>
             <div className="font-display num text-[20px] text-accent">+{xp.reduce((a, x) => a + x.amount, 0)}</div>
-            <div className="text-[11px] text-mute">XP</div>
+            <div className="text-[13px] text-mute">XP</div>
           </div>
         </Card>
         {s.readiness && (
-          <p className="mt-3 px-1 text-[12px] text-dim">
+          <p className="mt-3 px-1 text-[13px] text-dim">
             Readiness — sleep {['', 'poor', 'OK', 'great'][s.readiness.sleep]}, soreness {['', 'none', 'mild', 'high'][s.readiness.soreness]}, energy {['', 'low', 'normal', 'high'][s.readiness.energy]}
             {s.readiness.pain ? ', pain reported' : ''}.
           </p>
@@ -62,12 +62,12 @@ export default function SessionDetail() {
                 <Card key={l.id} className="p-4">
                   <div className="flex items-center justify-between gap-3">
                     <div className="text-[15px] font-semibold">{e.name}</div>
-                    {l.skipped && !l.sets.length ? <Tag>Skipped</Tag> : <span className="text-[12px] text-mute">{l.sets.length}/{l.plannedSets} sets</span>}
+                    {l.skipped && !l.sets.length ? <Tag>Skipped</Tag> : <span className="text-[13px] text-mute">{l.sets.length}/{l.plannedSets} sets</span>}
                   </div>
                   {l.sets.length > 0 && (
                     <table className="mt-3 w-full text-[13px]">
                       <thead>
-                        <tr className="text-left text-[11px] text-dim">
+                        <tr className="text-left text-[13px] text-dim">
                           <th className="pb-1 font-semibold">Set</th>
                           <th className="pb-1 font-semibold">{e.measure === 'time' ? 'Time' : 'Reps'}</th>
                           <th className="pb-1 font-semibold">Target</th>
@@ -88,7 +88,7 @@ export default function SessionDetail() {
                       </tbody>
                     </table>
                   )}
-                  {l.sets.some((x) => x.note) && <div className="mt-2 text-[12px] text-dim">{l.sets.filter((x) => x.note).map((x) => x.note).join(' · ')}</div>}
+                  {l.sets.some((x) => x.note) && <div className="mt-2 text-[13px] text-dim">{l.sets.filter((x) => x.note).map((x) => x.note).join(' · ')}</div>}
                 </Card>
               );
             })}
